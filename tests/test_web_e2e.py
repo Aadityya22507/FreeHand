@@ -51,7 +51,11 @@ class CDPPage:
         self.user_dir = tempfile.mkdtemp(prefix="freehand-cdp-")
         args = [chrome, "--headless=new", "--remote-debugging-port=0", "--remote-allow-origins=*",
                 f"--user-data-dir={self.user_dir}", "--no-first-run", "--no-default-browser-check",
-                "--disable-gpu", "--disable-extensions", "--window-size=1280,860"]
+                "--disable-gpu", "--disable-extensions", "--window-size=1280,860",
+                # Linux headless runners have no pointer device and default to (hover: none); emulate desktop pointer
+                # unless a test explicitly enables touch emulation.
+                "--blink-settings=primaryHoverType=2,availableHoverTypes=2,"
+                "primaryPointerType=4,availablePointerTypes=4"]
         # Ubuntu 24.04 AppArmor blocks unprivileged user namespaces on CI runners unless sandbox is disabled.
         if sys.platform.startswith("linux") and (os.environ.get("CI") or os.environ.get("FREEHAND_CHROME_NO_SANDBOX")):
             args.extend(["--no-sandbox", "--disable-dev-shm-usage"])

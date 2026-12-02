@@ -9,9 +9,16 @@ from pathlib import Path
 
 def click(page, selector):
     page.actions.append({"click": selector})
-    point = page.eval("""(() => {
+    point = page.eval("""(async () => {
       const node = document.querySelector(SELECTOR);
       if (!node || !node.checkVisibility() || node.disabled) return null;
+      // Wait for short entrance animations on the control or its container so it does not move under the pointer.
+      const settling = document.getAnimations().filter(a => {
+        const end = a.effect?.getComputedTiming().endTime;
+        return a.playState === 'running' && Number.isFinite(end) && end <= 1000 && a.effect?.target?.contains?.(node);
+      });
+      if (settling.length) await Promise.all(settling.map(a => a.finished.catch(() => {})));
+      if (!node.isConnected || !node.checkVisibility() || node.disabled) return null;
       node.scrollIntoView({block: 'nearest', inline: 'nearest'});
       const r = node.getBoundingClientRect();
       for (const fx of [.5, .1, .9]) for (const fy of [.5, .1, .9]) {

@@ -736,7 +736,7 @@ def test_stopping_returns_a_queued_image_to_the_composer(tmp_path, isolated_home
         data = base64.b64encode(PNG).decode()
         page.eval(f"attach([new File([Uint8Array.from(atob('{data}'), c => c.charCodeAt(0))], "
                   "'shot.png', {type: 'image/png'})])")
-        page.wait_for("view.images.length === 1 && !pendingAttachments().length")
+        page.wait_for("!view.sending && view.images.length === 1 && !pendingAttachments().length")
         send(page, "use this screenshot")
         page.wait_for("Boolean(document.querySelector('.note.queued .pics img'))")
         page.eval("api(at('interrupt'), {})")
