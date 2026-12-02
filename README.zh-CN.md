@@ -88,9 +88,7 @@ freehand web              # 在浏览器中打开同样的会话
 
 ## 理念
 
-<!-- 宣传视频：在 github.com 上编辑本文件，把 mp4 拖到下面这一行，GitHub 会生成可直接播放的 user-attachments 链接，
-     然后删掉占位行。 -->
-<p align="center"><i>[ 宣传视频：即将上线 ]</i></p>
+https://github.com/user-attachments/assets/04c34ad5-dab0-42ce-9d64-2ab6aa4658f3
 
 “苦涩的教训”（The Bitter Lesson）指出：人为写进 AI 系统的知识起初有用，最终会被通用方法超越。主流运行框架替模型做了大量
 决定：提示词规定如何着手任务，工具集和超时规定如何行动，阈值压缩决定记住什么，而这些都在模型看到任务之前就定好了。对较弱

@@ -91,9 +91,7 @@ Every command, key, slash command and setting is in [docs/usage.md](docs/usage.m
 
 ## The idea
 
-<!-- Promo video: edit this file on github.com and drag the mp4 onto the line below; GitHub replaces it with a
-     user-attachments link that plays inline. Then delete the placeholder line. -->
-<p align="center"><i>[ Promo video: coming soon ]</i></p>
+https://github.com/user-attachments/assets/04c34ad5-dab0-42ce-9d64-2ab6aa4658f3
 
 The Bitter Lesson holds that knowledge built into AI systems helps at first and is eventually outgrown by general
 methods. Mainstream harnesses build in a great deal: prompts prescribe how to approach a task, tool suites and
