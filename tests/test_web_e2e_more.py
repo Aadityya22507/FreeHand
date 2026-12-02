@@ -44,7 +44,10 @@ def serve(tmp_path, url, page, before=None):
     if before:
         page.call("Page.addScriptToEvaluateOnNewDocument", {"source": before})
     page.navigate(server.address(httpd, hub))
-    page.wait_for("typeof view !== 'undefined' && Boolean(view.overview)")
+    page.wait_for("typeof view !== 'undefined' && Boolean(view.overview)"
+                  " && Boolean(document.querySelector('#log .welcome'))"
+                  " && [...document.querySelectorAll('#log .welcome img')].filter(i => i.checkVisibility())"
+                  ".every(i => i.complete && i.naturalHeight > 0)")
     return httpd, hub
 
 

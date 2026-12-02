@@ -2538,7 +2538,9 @@ function hint() {
 // ---- the sidebar --------------------------------------------------------------------------------------------------
 // Projects past the first few dozen, and the sessions of a project past its first few dozen, are asked for when the
 // person asks to see them ("Show more"): the list is complete, and what is polled stays small.
+let overviewReq = 0;
 async function loadOverview(cwd, current = () => true) {
+  const req = ++overviewReq;
   const where = cwd === undefined ? view.cwd : cwd;
   const query = new URLSearchParams();
   if (where === null) query.set("no_project", "1");
@@ -2547,7 +2549,7 @@ async function loadOverview(cwd, current = () => true) {
   if (view.unfolded.size) query.set("all", [...view.unfolded].filter((p) => p !== null).join("\n"));
   if (view.unfolded.has(null)) query.set("all_no_project", "1");
   const data = await api("/api/state" + (String(query) ? `?${query}` : ""));
-  if (!current()) return data;
+  if (req !== overviewReq || !current()) return data;
   noticeFinished(data);
   if (view.cwd !== data.cwd) loadCommands(data.cwd);
   view.overview = data;
@@ -5781,7 +5783,8 @@ window.addEventListener("hashchange", () => {
       // Navigation may still be loading; startup must not cancel the person's selection.
     } else if (wanted) await openSession(wanted).catch(missing); else clearSession(true);
     // The overview makes the controls usable; a slow settings response must not reset them afterwards.
-    view.notify = (await api(withCwd("/api/settings")).catch(() => ({ values: {} }))).values.notify;
+    const initialNotify = (await api(withCwd("/api/settings")).catch(() => ({ values: {} }))).values.notify;
+    if (view.notify === undefined) view.notify = initialNotify;
   } catch (err) {
     notice(err.message);
   }
