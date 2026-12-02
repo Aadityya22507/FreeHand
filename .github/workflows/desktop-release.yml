@@ -6,6 +6,10 @@ on:
         description: Publish installers to a draft GitHub release
         type: boolean
         default: false
+      allow_unsigned:
+        description: Build ad-hoc signed macOS preview installers without Apple signing/notarization
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -35,6 +39,9 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: desktop/package-lock.json
+      - name: Install MathML font on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-lmodern
       - run: uv sync --locked --extra dev
       - run: uv run --no-sync pyflakes src tests && uv run --no-sync pytest -q
       - run: npm ci
@@ -50,14 +57,14 @@ jobs:
           assert __version__ == json.load(open('desktop/package.json'))['version'], \
           'Set matching CLI and desktop release versions before publishing'"
       - name: Require macOS signing credentials
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && !inputs.allow_unsigned
         run: |
           test -n "$CSC_LINK" && test -n "$CSC_KEY_PASSWORD" || { echo 'Missing signing certificate'; exit 1; }
           test -n "$APPLE_API_KEY_ID" && test -n "$APPLE_API_ISSUER" || {
             echo 'Missing notarization credentials'; exit 1;
           }
       - name: Install notarization key
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && !inputs.allow_unsigned
         env:
           APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY_CONTENT }}
         run: |
@@ -69,10 +76,14 @@ jobs:
         working-directory: desktop
         run: |
           npm run bundle:cli
+          extra=""
+          if [ '${{ runner.os }}' = 'macOS' ] && [ '${{ inputs.allow_unsigned }}' = 'true' ]; then
+            extra="--config.mac.identity=- --config.mac.notarize=false --config.mac.hardenedRuntime=false"
+          fi
           if [ '${{ inputs.publish }}' = 'true' ]; then
-            npx electron-builder --publish always
+            npx electron-builder --publish always $extra
           else
-            npx electron-builder --publish never
+            npx electron-builder --publish never $extra
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

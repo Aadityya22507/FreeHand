@@ -8,6 +8,7 @@
 <p align="center">
   <a href="https://microsoft.github.io/FreeHand/"><img alt="Project Page" src="https://img.shields.io/badge/project_page-FreeHand-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://arxiv.org/abs/2612.02442"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.02442-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a>
+  <a href="https://pypi.org/project/freehand-ai/"><img alt="PyPI" src="https://img.shields.io/pypi/v/freehand-ai?style=for-the-badge&logo=pypi&logoColor=white&labelColor=0B0B0C&color=0E9FD8"></a>
   <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10+-D43DD0?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
@@ -54,6 +55,13 @@ En macOS o Linux:
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh
+```
+
+O instálalo desde [PyPI](https://pypi.org/project/freehand-ai/) (Python 3.10+):
+
+```bash
+pip install freehand-ai
+# o: uv tool install freehand-ai
 ```
 
 El script instala [uv](https://docs.astral.sh/uv/) si no lo tienes y, después, Freehand con su propio Python 3.12. Si ya

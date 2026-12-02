@@ -9,6 +9,11 @@ All notable changes to Freehand are recorded here. The format follows
 ### Added
 - README translations in Japanese, Korean, French and Spanish, next to the existing Simplified Chinese one. The English
   README remains the reference.
+- PyPI package `freehand-ai` installation instructions and badge in the READMEs.
+
+### Fixed
+- Web settings now apply notification preference updates as soon as saving completes, even if Settings is closed before
+  the request finishes.
 
 ## [0.1.0] - 2026-12-01
 

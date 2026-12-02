@@ -87,6 +87,8 @@ def test_workflows_declare_least_privilege_permissions_and_pin_third_party_actio
                 assert sha_ref.search(stripped), (path.name, stripped)
     desktop_release = (WORKFLOWS / "desktop-release.yml").read_text()
     assert "APPLE_API_KEY_PATH" not in desktop_release
+    assert re.search(r"(?ms)allow_unsigned:.*?default:\s*false\b", desktop_release)
+    assert "if: runner.os == 'macOS' && !inputs.allow_unsigned" in desktop_release
 
 
 def test_desktop_main_ipc_handlers_validate_trusted_sender():

@@ -4920,6 +4920,7 @@ async function openSettings(tab = null, adding = null) {
     const post = async (path, body) => {
       try {
         data = await api(path, { ...body, ...settingsLocation });
+        if (data?.values) view.notify = data.values.notify;
         draw();
         loadOverview().then(() => { if (!view.session) log.replaceChildren(welcome(true)); });
         return true;
