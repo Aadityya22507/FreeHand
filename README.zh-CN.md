@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://microsoft.github.io/FreeHand/"><img alt="Project Page" src="https://img.shields.io/badge/project_page-FreeHand-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
-  <!-- <a href="https://arxiv.org/abs/XXXX.XXXXX"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-paper-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a> -->
+  <a href="https://arxiv.org/abs/2612.02442"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.02442-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a>
   <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10+-D43DD0?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
@@ -15,6 +15,10 @@
 <p align="center"><a href="README.md">English</a> · <b>简体中文</b></p>
 
 # Freehand
+
+<!-- agentopt-series-line:start -->
+> 🧭 **Freehand 属于 AgentOpt 系列**，分别优化智能体系统的各个部分：[SkillOpt](https://microsoft.github.io/SkillOpt/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**。详见 [AgentOpt 系列](#-agentopt-系列)。
+<!-- agentopt-series-line:end -->
 
 **一个把决定权交给模型的智能体运行框架（agent harness）。**
 
@@ -25,7 +29,7 @@ Freehand 得分最高、成本最低，平均耗时也最短。
 **请搭配前沿模型使用。** Freehand 把决定权交给模型，只有模型能做好这些决定时才划算：在弱模型上，传统的 Harness 依然
 更好（见[结果](#结果)）。
 
-[快速开始](#快速开始) · [论文](#引用) · [使用说明](docs/usage.md) · [网关](docs/gateway.md) ·
+[快速开始](#快速开始) · [论文](https://arxiv.org/abs/2612.02442) · [使用说明](docs/usage.md) · [网关](docs/gateway.md) ·
 [基准测试](docs/benchmarks.md) · [安全](docs/security.md) · [更新日志](CHANGELOG.md)
 
 > Alpha 阶段。**Freehand 没有沙箱：** 模型执行的命令拥有你的全部权限，执行前不会询问。运行不可信代码时请使用容器或虚拟机
@@ -174,6 +178,21 @@ uv run pytest -q
 
 代码结构和提交规范见 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [AGENTS.md](AGENTS.md)。
 
+<!-- agentopt-series:start -->
+## 🧭 AgentOpt 系列
+
+Freehand 属于微软研究院的 **AgentOpt** 系列。每个项目把智能体系统的一个部分当作优化对象：技能、训练环境、评估器，或运行框架。
+
+| 项目 | 做什么 | 论文 | 代码 | 项目主页 |
+|---|---|---|---|---|
+| SkillOpt | 为冻结的智能体训练可复用的自然语言技能 | [arXiv](https://arxiv.org/abs/2605.23904) | [代码](https://github.com/microsoft/SkillOpt) | [项目主页](https://microsoft.github.io/SkillOpt/) |
+| EnvOpt | 构建智能体训练所需的环境 | [arXiv](https://arxiv.org/abs/2611.41901) | [代码](https://github.com/microsoft/EnvOpt) | [项目主页](https://microsoft.github.io/EnvOpt/) |
+| EvalOpt | 基于人类反馈，为开放式任务进化评估器 | [arXiv](https://arxiv.org/abs/2612.02431) | [代码](https://github.com/microsoft/EvalOpt) | [项目主页](https://microsoft.github.io/EvalOpt/) |
+| **Freehand**（本仓库） | 把决定权交给模型的智能体运行框架 | [arXiv](https://arxiv.org/abs/2612.02442) | [代码](https://github.com/microsoft/FreeHand) | [项目主页](https://microsoft.github.io/FreeHand/) |
+
+更多 AgentOpt 项目即将推出。
+<!-- agentopt-series:end -->
+
 ## 参与贡献
 
 欢迎贡献代码和提出建议，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
@@ -183,10 +202,11 @@ uv run pytest -q
 如果 Freehand 对你的研究有帮助，请引用：
 
 ```bibtex
-@misc{zeng2026freehand,
+@article{zeng2026freehand,
   title  = {Freehand: The Bitter Lesson Comes to Agent Harnesses},
   author = {Zeng, Zezi and Zhao, Yuke and Tian, Muzhao and Yang, Yifan and Dai, Qi and Liu, Bei and Qiu, Kai
             and Zhuang, Bohan and Zhu, Jihua and Luo, Chong},
+  journal = {arXiv preprint arXiv:2612.02442},
   year   = {2026}
 }
 ```

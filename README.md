@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://microsoft.github.io/FreeHand/"><img alt="Project Page" src="https://img.shields.io/badge/project_page-FreeHand-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
-  <!-- <a href="https://arxiv.org/abs/XXXX.XXXXX"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-paper-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a> -->
+  <a href="https://arxiv.org/abs/2612.02442"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.02442-FF4A4A?style=for-the-badge&logo=arxiv&logoColor=white&labelColor=0B0B0C"></a>
   <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10+-D43DD0?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
@@ -15,6 +15,10 @@
 <p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
 
 # Freehand
+
+<!-- agentopt-series-line:start -->
+> 🧭 **Freehand is part of the AgentOpt series**, which optimizes each part of an agent system: [SkillOpt](https://microsoft.github.io/SkillOpt/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**. See [AgentOpt series](#-agentopt-series).
+<!-- agentopt-series-line:end -->
 
 **An agent harness that leaves the decisions to the model.**
 
@@ -25,7 +29,7 @@ families, it scored highest and cost least in every setting we ran, and it was f
 **Use it with a frontier model.** Freehand leaves the decisions to the model, so it pays off when the model can make
 them well: with weaker models, traditional harnesses still do better ([Results](#results)).
 
-[Quick start](#quick-start) · [Paper](#citation) · [Usage](docs/usage.md) · [Gateways](docs/gateway.md) ·
+[Quick start](#quick-start) · [Paper](https://arxiv.org/abs/2612.02442) · [Usage](docs/usage.md) · [Gateways](docs/gateway.md) ·
 [Benchmarks](docs/benchmarks.md) · [Security](docs/security.md) · [Changelog](CHANGELOG.md)
 
 > Alpha. **Freehand has no sandbox:** the model's commands run with your permissions and nothing asks first. Use a
@@ -185,6 +189,21 @@ uv run pytest -q
 
 The code layout and the rules for a change are in [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
+<!-- agentopt-series:start -->
+## 🧭 AgentOpt Series
+
+Freehand is part of the **AgentOpt** series from Microsoft Research. Each project treats one part of an agent system as something to optimize: its skills, its training environments, the evaluator that judges it, or the harness it runs in.
+
+| Project | What it does | Paper | Code | Project page |
+|---|---|---|---|---|
+| SkillOpt | Trains reusable natural-language skills for frozen agents | [arXiv](https://arxiv.org/abs/2605.23904) | [Code](https://github.com/microsoft/SkillOpt) | [Project page](https://microsoft.github.io/SkillOpt/) |
+| EnvOpt | Builds the training environments an agent needs | [arXiv](https://arxiv.org/abs/2611.41901) | [Code](https://github.com/microsoft/EnvOpt) | [Project page](https://microsoft.github.io/EnvOpt/) |
+| EvalOpt | Evolves evaluators for open-ended tasks from human feedback | [arXiv](https://arxiv.org/abs/2612.02431) | [Code](https://github.com/microsoft/EvalOpt) | [Project page](https://microsoft.github.io/EvalOpt/) |
+| **Freehand** (this repo) | An agent harness that leaves the decisions to the model | [arXiv](https://arxiv.org/abs/2612.02442) | [Code](https://github.com/microsoft/FreeHand) | [Project page](https://microsoft.github.io/FreeHand/) |
+
+More AgentOpt projects are on the way.
+<!-- agentopt-series:end -->
+
 ## Contributing
 
 This project welcomes contributions and suggestions. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -194,10 +213,11 @@ This project welcomes contributions and suggestions. See [CONTRIBUTING.md](CONTR
 If you find Freehand useful in your research, please cite:
 
 ```bibtex
-@misc{zeng2026freehand,
+@article{zeng2026freehand,
   title  = {Freehand: The Bitter Lesson Comes to Agent Harnesses},
   author = {Zeng, Zezi and Zhao, Yuke and Tian, Muzhao and Yang, Yifan and Dai, Qi and Liu, Bei and Qiu, Kai
             and Zhuang, Bohan and Zhu, Jihua and Luo, Chong},
+  journal = {arXiv preprint arXiv:2612.02442},
   year   = {2026}
 }
 ```
