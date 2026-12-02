@@ -91,7 +91,7 @@ Every command, key, slash command and setting is in [docs/usage.md](docs/usage.m
 
 ## The idea
 
-https://github.com/user-attachments/assets/04c34ad5-dab0-42ce-9d64-2ab6aa4658f3
+https://github.com/user-attachments/assets/ed6a45ba-9923-444d-b872-0a55e5368f16
 
 The Bitter Lesson holds that knowledge built into AI systems helps at first and is eventually outgrown by general
 methods. Mainstream harnesses build in a great deal: prompts prescribe how to approach a task, tool suites and
