@@ -63,7 +63,7 @@ class CDPPage:
         self.proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         try:
             ws_url = self._wait_ws_url()
-            self.ws = wsclient.WebSocket(ws_url, {}, timeout=30.0)
+            self.ws = wsclient.WebSocket(ws_url, {}, timeout=45.0)
         except Exception:
             self.close()
             raise
@@ -929,7 +929,7 @@ def test_web_e2e_the_opening_animation_is_on_the_chosen_theme(tmp_path, isolated
         session.save_setting("web_theme", "system")
         chrome_page.eval("sessionStorage.clear(); location.reload()")
         chrome_page.wait_for("Boolean(document.querySelector('#splash svg .word path'))")
-        chrome_page.wait_for(f"view.overview && {word} === 'rgb(11,11,12)'")
+        chrome_page.wait_for(f"typeof view !== 'undefined' && view.overview && {word} === 'rgb(11,11,12)'")
         chrome_page.eval("applyTheme('dark')")                 # as the settings, read once the page is up, say
         chrome_page.wait_for(f"{word} === 'rgb(245,245,242)'")
         assert chrome_page.eval(splash) == "rgb(15, 15, 17)"

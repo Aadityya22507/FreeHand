@@ -77,8 +77,11 @@ jobs:
         run: |
           npm run bundle:cli
           extra=""
-          if [ '${{ runner.os }}' = 'macOS' ] && [ '${{ inputs.allow_unsigned }}' = 'true' ]; then
-            extra="--config.mac.identity=- --config.mac.notarize=false --config.mac.hardenedRuntime=false"
+          if [ '${{ inputs.allow_unsigned }}' = 'true' ]; then
+            unset CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_ID APPLE_API_ISSUER
+            if [ '${{ runner.os }}' = 'macOS' ]; then
+              extra="--config.mac.identity=- --config.mac.notarize=false --config.mac.hardenedRuntime=false"
+            fi
           fi
           if [ '${{ inputs.publish }}' = 'true' ]; then
             npx electron-builder --publish always $extra
