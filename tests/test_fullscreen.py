@@ -98,6 +98,7 @@ def test_a_task_after_freehand_is_the_first_message(tmp_path, isolated_home):
     try:
         term.wait_for("on it")
         term.wait_for("Worked for")
+        term.wait_for("Ask anything")
         term.send("\x04")
         assert term.wait_exit() == 0
     finally:

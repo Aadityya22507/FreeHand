@@ -667,7 +667,7 @@ def test_web_e2e_unsent_and_rewound_messages_come_back_without_replacing_the_inp
     try:
         _type(chrome_page, "wait a while")
         _press(chrome_page, "Enter", 13)
-        chrome_page.wait_for("Boolean(document.querySelector('[data-kind=tool].running'))")
+        chrome_page.wait_for("!view.sending && Boolean(document.querySelector('[data-kind=tool].running'))")
         _type(chrome_page, "and then this")
         _press(chrome_page, "Enter", 13)
         chrome_page.wait_for("document.body.textContent.includes('and then this')")
