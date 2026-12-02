@@ -17,7 +17,7 @@
 # Freehand
 
 <!-- agentopt-series-line:start -->
-> 🧭 **Freehand 属于 AgentOpt 系列**，分别优化智能体系统的各个部分：[SkillOpt](https://microsoft.github.io/SkillOpt/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**。详见 [AgentOpt 系列](#-agentopt-系列)。
+> 🧭 **Freehand 属于 AgentOpt 系列**，覆盖智能体系统的各个部分：[SkillLens](https://microsoft.github.io/SkillLens/) · [SkillOpt](https://microsoft.github.io/SkillOpt/) · [Resource2Skill](https://microsoft.github.io/Resource2Skill/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**。详见 [AgentOpt 系列](#-agentopt-系列)。
 <!-- agentopt-series-line:end -->
 
 **一个把决定权交给模型的智能体运行框架（agent harness）。**
@@ -181,11 +181,13 @@ uv run pytest -q
 <!-- agentopt-series:start -->
 ## 🧭 AgentOpt 系列
 
-Freehand 属于微软研究院的 **AgentOpt** 系列。每个项目把智能体系统的一个部分当作优化对象：技能、训练环境、评估器，或运行框架。
+Freehand 属于微软研究院的 **AgentOpt** 系列。每个项目处理智能体系统的一个部分：技能、训练环境、评估器，或运行框架。按发布时间排列。
 
 | 项目 | 做什么 | 论文 | 代码 | 项目主页 |
 |---|---|---|---|---|
+| SkillLens | 研究模型生成的技能为何有用：从经验、提炼到使用 | [arXiv](https://arxiv.org/abs/2605.23899) | [代码](https://github.com/microsoft/SkillLens) | [项目主页](https://microsoft.github.io/SkillLens/) |
 | SkillOpt | 为冻结的智能体训练可复用的自然语言技能 | [arXiv](https://arxiv.org/abs/2605.23904) | [代码](https://github.com/microsoft/SkillOpt) | [项目主页](https://microsoft.github.io/SkillOpt/) |
+| Resource2Skill | 把人类创作的教程等资源提炼成可执行的智能体技能 | [arXiv](https://arxiv.org/abs/2606.29538) | [代码](https://github.com/microsoft/Resource2Skill) | [项目主页](https://microsoft.github.io/Resource2Skill/) |
 | EnvOpt | 构建智能体训练所需的环境 | [arXiv](https://arxiv.org/abs/2611.41901) | [代码](https://github.com/microsoft/EnvOpt) | [项目主页](https://microsoft.github.io/EnvOpt/) |
 | EvalOpt | 基于人类反馈，为开放式任务进化评估器 | [arXiv](https://arxiv.org/abs/2612.02431) | [代码](https://github.com/microsoft/EvalOpt) | [项目主页](https://microsoft.github.io/EvalOpt/) |
 | **Freehand**（本仓库） | 把决定权交给模型的智能体运行框架 | [arXiv](https://arxiv.org/abs/2612.02442) | [代码](https://github.com/microsoft/FreeHand) | [项目主页](https://microsoft.github.io/FreeHand/) |
