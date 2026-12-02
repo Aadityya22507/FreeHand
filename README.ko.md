@@ -18,7 +18,7 @@
 # Freehand
 
 <!-- agentopt-series-line:start -->
-> 🧭 **Freehand는 AgentOpt 시리즈의 일부입니다**. 이 시리즈는 에이전트 시스템의 각 부분을 다룹니다: [SkillLens](https://microsoft.github.io/SkillLens/) · [SkillOpt](https://microsoft.github.io/SkillOpt/) · [Resource2Skill](https://microsoft.github.io/Resource2Skill/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**. 자세한 내용은 [AgentOpt 시리즈](#-agentopt-시리즈)를 참고하세요.
+> 🧭 **Freehand는 AgentOpt 시리즈의 일부입니다**. 이 시리즈는 에이전트 시스템의 각 부분을 다룹니다: [SkillLens](https://microsoft.github.io/SkillLens/) · [SkillOpt](https://microsoft.github.io/SkillOpt/) · [Resource2Skill](https://microsoft.github.io/Resource2Skill/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**. 자세한 내용은 [AgentOpt 시리즈 페이지](https://microsoft.github.io/SkillOpt/agentopt/)를 참고하세요.
 <!-- agentopt-series-line:end -->
 
 **결정을 모델에게 맡기는 에이전트 하네스입니다.**
@@ -205,7 +205,7 @@ Freehand는 Microsoft Research **AgentOpt** 시리즈의 일부입니다. 각 �
 | EvalOpt | 사람의 피드백으로 개방형 과제의 평가기를 진화시킵니다 | [arXiv](https://arxiv.org/abs/2612.02431) | [코드](https://github.com/microsoft/EvalOpt) | [프로젝트 페이지](https://microsoft.github.io/EvalOpt/) |
 | **Freehand** (이 저장소) | 결정을 모델에 맡기는 에이전트 하네스 | [arXiv](https://arxiv.org/abs/2612.02442) | [코드](https://github.com/microsoft/FreeHand) | [프로젝트 페이지](https://microsoft.github.io/FreeHand/) |
 
-AgentOpt 시리즈 프로젝트는 계속 추가될 예정입니다.
+AgentOpt 시리즈 프로젝트는 계속 추가될 예정입니다. 자세한 내용은 [AgentOpt 시리즈 페이지](https://microsoft.github.io/SkillOpt/agentopt/)를 참고하세요.
 <!-- agentopt-series:end -->
 
 ## 기여

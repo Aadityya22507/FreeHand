@@ -18,7 +18,7 @@
 # Freehand
 
 <!-- agentopt-series-line:start -->
-> 🧭 **Freehand forma parte de la serie AgentOpt**, que cubre cada parte de un sistema de agentes: [SkillLens](https://microsoft.github.io/SkillLens/) · [SkillOpt](https://microsoft.github.io/SkillOpt/) · [Resource2Skill](https://microsoft.github.io/Resource2Skill/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**. Consulta la [serie AgentOpt](#-serie-agentopt).
+> 🧭 **Freehand forma parte de la serie AgentOpt**, que cubre cada parte de un sistema de agentes: [SkillLens](https://microsoft.github.io/SkillLens/) · [SkillOpt](https://microsoft.github.io/SkillOpt/) · [Resource2Skill](https://microsoft.github.io/Resource2Skill/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**. Consulta la [página de la serie AgentOpt](https://microsoft.github.io/SkillOpt/agentopt/).
 <!-- agentopt-series-line:end -->
 
 **Un arnés de agente (agent harness) que deja las decisiones en manos del modelo.**
@@ -216,7 +216,7 @@ Freehand forma parte de la serie **AgentOpt** de Microsoft Research. Cada proyec
 | EvalOpt | Hace evolucionar evaluadores para tareas abiertas a partir de preferencias humanas | [arXiv](https://arxiv.org/abs/2612.02431) | [Código](https://github.com/microsoft/EvalOpt) | [Página del proyecto](https://microsoft.github.io/EvalOpt/) |
 | **Freehand** (este repositorio) | Un arnés de agente que deja las decisiones al modelo | [arXiv](https://arxiv.org/abs/2612.02442) | [Código](https://github.com/microsoft/FreeHand) | [Página del proyecto](https://microsoft.github.io/FreeHand/) |
 
-Pronto llegarán más proyectos AgentOpt.
+Pronto llegarán más proyectos AgentOpt. Consulta la [página de la serie AgentOpt](https://microsoft.github.io/SkillOpt/agentopt/).
 <!-- agentopt-series:end -->
 
 ## Contribuir

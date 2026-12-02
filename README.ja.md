@@ -18,7 +18,7 @@
 # Freehand
 
 <!-- agentopt-series-line:start -->
-> 🧭 **Freehand は AgentOpt シリーズの一つです**。シリーズはエージェントシステムの各部分を扱います：[SkillLens](https://microsoft.github.io/SkillLens/) · [SkillOpt](https://microsoft.github.io/SkillOpt/) · [Resource2Skill](https://microsoft.github.io/Resource2Skill/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**。詳しくは [AgentOpt シリーズ](#-agentopt-シリーズ) をご覧ください。
+> 🧭 **Freehand は AgentOpt シリーズの一つです**。シリーズはエージェントシステムの各部分を扱います：[SkillLens](https://microsoft.github.io/SkillLens/) · [SkillOpt](https://microsoft.github.io/SkillOpt/) · [Resource2Skill](https://microsoft.github.io/Resource2Skill/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**。詳しくは [AgentOpt シリーズのページ](https://microsoft.github.io/SkillOpt/agentopt/) をご覧ください。
 <!-- agentopt-series-line:end -->
 
 **判断をモデルに委ねるエージェントハーネスです。**
@@ -193,7 +193,7 @@ Freehand は Microsoft Research の **AgentOpt** シリーズの一つです。�
 | EvalOpt | 人のフィードバックから、自由回答タスクの評価器を進化させる | [arXiv](https://arxiv.org/abs/2612.02431) | [コード](https://github.com/microsoft/EvalOpt) | [プロジェクトページ](https://microsoft.github.io/EvalOpt/) |
 | **Freehand**（このリポジトリ） | 判断をモデルに委ねるエージェントハーネス | [arXiv](https://arxiv.org/abs/2612.02442) | [コード](https://github.com/microsoft/FreeHand) | [プロジェクトページ](https://microsoft.github.io/FreeHand/) |
 
-AgentOpt シリーズのプロジェクトは今後も追加予定です。
+AgentOpt シリーズのプロジェクトは今後も追加予定です。詳しくは [AgentOpt シリーズのページ](https://microsoft.github.io/SkillOpt/agentopt/) をご覧ください。
 <!-- agentopt-series:end -->
 
 ## コントリビューション
