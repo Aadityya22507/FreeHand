@@ -2538,9 +2538,8 @@ function hint() {
 // ---- the sidebar --------------------------------------------------------------------------------------------------
 // Projects past the first few dozen, and the sessions of a project past its first few dozen, are asked for when the
 // person asks to see them ("Show more"): the list is complete, and what is polled stays small.
-let overviewReq = 0;
 async function loadOverview(cwd, current = () => true) {
-  const req = ++overviewReq;
+  const req = (loadOverview.req = (loadOverview.req || 0) + 1);
   const where = cwd === undefined ? view.cwd : cwd;
   const query = new URLSearchParams();
   if (where === null) query.set("no_project", "1");
@@ -2549,7 +2548,7 @@ async function loadOverview(cwd, current = () => true) {
   if (view.unfolded.size) query.set("all", [...view.unfolded].filter((p) => p !== null).join("\n"));
   if (view.unfolded.has(null)) query.set("all_no_project", "1");
   const data = await api("/api/state" + (String(query) ? `?${query}` : ""));
-  if (req !== overviewReq || !current()) return data;
+  if (req !== loadOverview.req || !current()) return data;
   noticeFinished(data);
   if (view.cwd !== data.cwd) loadCommands(data.cwd);
   view.overview = data;
