@@ -123,6 +123,7 @@ assert.equal(window.flashes.at(-1), false);
   assert.equal(card.options.webPreferences.autoplayPolicy, "no-user-gesture-required", "its chime needs no click");
   assert.ok(card.file.endsWith("notice.html"));
   if (platform === "darwin") assert.equal(card.options.type, "panel");
+  else assert.equal(card.options.type, undefined, "non-macOS notice windows must not set macOS panel type");
   assert.deepEqual(card.allWorkspaces, [true, { visibleOnFullScreen: true, skipTransformProcessType: true }],
     "keep the app in the Dock on macOS while showing notices across spaces");
   card.webContents.emit("did-finish-load");

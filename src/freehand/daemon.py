@@ -23,7 +23,7 @@ from freehand.runtime import auth
 
 # a server with nothing running and no page open this long ends (FREEHAND_WEB_IDLE_S: for tests)
 IDLE_S = float(os.environ.get("FREEHAND_WEB_IDLE_S") or 600)
-START_TIMEOUT_S = 20.0
+START_TIMEOUT_S = 45.0
 
 
 def state_path() -> Path:
@@ -109,7 +109,14 @@ def ensure(cwd: Path) -> dict[str, Any]:
         if state and state.get("build") == build and ping(state) is not None:
             return {"url": state["url"], "version": __version__, "reused": False, "stale": False}
         time.sleep(0.1)
-    raise RuntimeError(f"the background server did not start; see {auth.home() / 'web.log'}")
+    detail = ""
+    try:
+        tail = log_path.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-5:]
+        if tail:
+            detail = ": " + " | ".join(tail)
+    except OSError:
+        pass
+    raise RuntimeError(f"the background server did not start; see {log_path}{detail}")
 
 
 def serve(cwd: Path) -> int:

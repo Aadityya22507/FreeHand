@@ -11,6 +11,7 @@ import random
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -48,12 +49,14 @@ class CDPPage:
 
     def __init__(self, chrome: str) -> None:
         self.user_dir = tempfile.mkdtemp(prefix="freehand-cdp-")
-        self.proc = subprocess.Popen(
-            [chrome, "--headless=new", "--remote-debugging-port=0", "--remote-allow-origins=*",
-             f"--user-data-dir={self.user_dir}", "--no-first-run", "--no-default-browser-check",
-             "--disable-gpu", "--disable-extensions", "--window-size=1280,860", "about:blank"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-        )
+        args = [chrome, "--headless=new", "--remote-debugging-port=0", "--remote-allow-origins=*",
+                f"--user-data-dir={self.user_dir}", "--no-first-run", "--no-default-browser-check",
+                "--disable-gpu", "--disable-extensions", "--window-size=1280,860"]
+        # Ubuntu 24.04 AppArmor blocks unprivileged user namespaces on CI runners unless sandbox is disabled.
+        if sys.platform.startswith("linux") and (os.environ.get("CI") or os.environ.get("FREEHAND_CHROME_NO_SANDBOX")):
+            args.extend(["--no-sandbox", "--disable-dev-shm-usage"])
+        args.append("about:blank")
+        self.proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         try:
             ws_url = self._wait_ws_url()
             self.ws = wsclient.WebSocket(ws_url, {}, timeout=30.0)
@@ -67,6 +70,10 @@ class CDPPage:
         self.call("Runtime.enable")
         self.call("Page.enable")
         self.call("Log.enable")
+        # CI macOS runners default to Reduce Motion; opt into normal motion unless a test emulates otherwise.
+        self.call("Emulation.setEmulatedMedia", {
+            "features": [{"name": "prefers-reduced-motion", "value": "no-preference"}],
+        })
         self.live.add(self)
 
     def _wait_ws_url(self) -> str:
@@ -145,7 +152,15 @@ class CDPPage:
     def wait_for(self, expr: str, timeout: float = 15.0) -> Any:
         deadline = time.time() + timeout
         while time.time() < deadline:
-            val = self.eval(expr)
+            try:
+                val = self.eval(expr)
+            except RuntimeError as exc:
+                msg = str(exc)
+                if any(s in msg for s in ("Inspected target navigated", "Execution context was destroyed",
+                                          "Cannot find context")):
+                    time.sleep(0.08)
+                    continue
+                raise
             if val:
                 return val
             time.sleep(0.08)
@@ -674,12 +689,12 @@ def test_web_e2e_unsent_and_rewound_messages_come_back_without_replacing_the_inp
 
 
 def test_web_e2e_a_queued_message_is_taken_back_before_the_model_reads_it(tmp_path, isolated_home, chrome_page):
-    srv = FakeResponses([[call("bash", 1, command="sleep 3")], [say("done")]])
+    srv = FakeResponses([[call("bash", 1, command="sleep 6")], [say("done")]])
     httpd = _serve_page(tmp_path, srv, chrome_page)
     try:
         _type(chrome_page, "wait a while")
         _press(chrome_page, "Enter", 13)
-        chrome_page.wait_for("Boolean(document.querySelector('[data-kind=tool].running'))")
+        chrome_page.wait_for("!view.sending && Boolean(document.querySelector('[data-kind=tool].running'))")
         _type(chrome_page, "oops, not this")
         _press(chrome_page, "Enter", 13)
         chrome_page.wait_for("Boolean(document.querySelector('.note.queued .link'))")

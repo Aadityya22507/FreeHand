@@ -361,8 +361,9 @@ def test_a_reply_stopped_midway_stays_and_the_model_goes_on_from_it(tmp_path, is
         page.wait_for("document.body.innerText.includes('Half of a reply')")
         _press(page, "Escape", 27)
         page.wait_for(f"{IDLE} && document.body.innerText.includes('the model has what it wrote so far')")
-        page.eval("location.reload()")
-        page.wait_for("(typeof view !== 'undefined' && view.state) && Boolean(document.querySelector('.say.cut'))")
+        page.eval("window.__beforeReload = 1; location.reload()")
+        page.wait_for("!window.__beforeReload && (typeof view !== 'undefined' && view.state) "
+                      "&& Boolean(document.querySelector('.say.cut'))")
         assert page.eval("document.querySelector('.say.cut').dataset.raw") == "Half of a reply"
         send(page, "go on")
         page.wait_for("document.body.innerText.includes('going on')")
@@ -552,8 +553,8 @@ def test_keys_toggle_the_sidebar_list_the_keys_rename_and_return_from_menus(tmp_
         key(page, "b", "KeyB", 66, meta)
         page.wait_for("$('app').classList.contains('noside') && getComputedStyle($('side')).display === 'none'")
         assert page.eval("$('menu').offsetParent !== null")
-        page.eval("location.reload()")
-        page.wait_for("(typeof view !== 'undefined' && view.state)")
+        page.eval("window.__beforeReload = 1; location.reload()")
+        page.wait_for("!window.__beforeReload && (typeof view !== 'undefined' && view.state)")
         assert page.eval("$('app').classList.contains('noside')")                       # kept
         page.eval("$('menu').click()")
         page.wait_for("!$('app').classList.contains('noside') && $('side').getBoundingClientRect().width > 200")
@@ -704,12 +705,12 @@ def test_an_image_queued_mid_turn_is_withdrawn_restored_and_delivered(tmp_path, 
         data = base64.b64encode(PNG).decode()
         page.eval(f"attach([new File([Uint8Array.from(atob('{data}'), c => c.charCodeAt(0))], "
                   "'shot.png', {type: 'image/png'})])")
-        page.wait_for("view.images.length === 1 && !pendingAttachments().length")
+        page.wait_for("!view.sending && view.images.length === 1 && !pendingAttachments().length")
         send(page, "use this screenshot")
         page.wait_for("Boolean(document.querySelector('.note.queued .pics img'))")
         assert page.eval("view.images.length") == 0
         page.eval("document.querySelector('.note.queued .link').click()")
-        page.wait_for("view.images.length === 1 && $('input').value === 'use this screenshot'")
+        page.wait_for("!view.sending && view.images.length === 1 && $('input').value === 'use this screenshot'")
         page.wait_for("!document.querySelector('.note.queued')")
         _press(page, "Enter", 13)
         page.wait_for("Boolean(document.querySelector('.note.queued .pics img'))")

@@ -25,6 +25,9 @@ jobs:
           node-version: "22"
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv sync --locked --extra dev --python ${{ matrix.python }}
+      - name: Install MathML font on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-lmodern
       - run: uv run --no-sync pyflakes src tests
       - name: Check JS syntax
         run: for file in desktop/*.js src/freehand/web/*.js; do node --check "$file"; done
@@ -48,6 +51,8 @@ jobs:
           chrome-version: stable
           install-dependencies: true
       - run: uv sync --locked --extra dev --python 3.10
+      - name: Install MathML font
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-lmodern
       - name: Daily journeys, browser interactions and desktop contracts
         env:
           FREEHAND_CHROME: ${{ steps.chrome.outputs.chrome-path }}

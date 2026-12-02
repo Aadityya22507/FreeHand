@@ -282,7 +282,7 @@ ipcMain.on("focus", (event) => {                     // a notification of the pa
   win.focus();
 });
 // A turn ended out of sight, with notifications on: Freehand's own card (notice.js), which needs no signature.
-const notices = createNotices({ BrowserWindow, screen, onOpen(id) {
+const notices = createNotices({ BrowserWindow, screen, platform: process.platform, onOpen(id) {
   if (!win) return;
   if (win.isMinimized()) win.restore();
   win.show();

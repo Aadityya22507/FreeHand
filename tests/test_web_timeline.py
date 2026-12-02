@@ -151,8 +151,10 @@ def work_history():
 def test_work_and_output_have_independent_bounded_scroll_areas(page):
     draw(page, work_history())
     page.eval("document.querySelector('.turn').open = true; document.querySelector('.work').open = true; "
-              "document.querySelector('.step').open = true; log.scrollTop = 0")
+              "document.querySelector('.step').open = true; view.stuck = false; log.scrollTop = 0")
     page.wait_for("document.querySelector('.turn > .body').clientHeight > 0")
+    page.eval("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+    page.eval("view.stuck = false; log.scrollTop = 0")
     assert "Worked for" in page.eval("document.querySelector('.turn > summary').textContent")
     assert page.eval("document.querySelector('.turn > .body').clientHeight") <= 320
     assert page.eval("document.querySelector('.step pre').getBoundingClientRect().height") <= 200

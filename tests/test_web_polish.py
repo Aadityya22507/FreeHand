@@ -222,6 +222,7 @@ def test_the_project_menu_offers_every_project_and_ticks_the_one_in_use(page):
 
 
 def test_the_model_picker_says_names_as_people_do_and_which_service_offers_each(page):
+    page.wait_for("!view.modelsLoading")
     page.eval("view.overview.ready = true; view.overview.model = 'acme-gpt-6.1-sol'; "
               "view.models = ['acme-gpt-6.1-sol', 'relay-gpt-6.1-sol', 'claude-opus-5-5']; "
               "prefetchModels = async () => {}; pickModelAndEffort()")

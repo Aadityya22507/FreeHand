@@ -29,7 +29,9 @@ def old_service(page):
 
 
 def open_rewind(page, n):
-    page.eval(f"document.querySelectorAll('.you .back')[{n}].dataset.compatRewind='selected'")
+    page.wait_for(f"document.querySelectorAll('.you .back').length > {n}")
+    page.eval(f"(() => {{ const b = document.querySelectorAll('.you .back')[{n}]; "
+              "b.dataset.compatRewind = 'selected'; b.scrollIntoView({block: 'center'}); b.focus(); })()")
     click(page, '[data-compat-rewind=selected]')
     page.wait_for("Boolean(dialog.querySelector('.rewind-confirm:not(:disabled)'))")
 
