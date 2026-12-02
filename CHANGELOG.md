@@ -7,7 +7,7 @@ All notable changes to Freehand are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
-- README translations in Japanese, Korean and French, next to the existing Simplified Chinese one. The English
+- README translations in Japanese, Korean, French and Spanish, next to the existing Simplified Chinese one. The English
   README remains the reference.
 
 ## [0.1.0] - 2026-12-01
