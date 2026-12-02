@@ -58,26 +58,6 @@ Freehand をインストールします。uv がすでにある場合は、`uv t
 
 ## クイックスタート
 
-### デスクトップアプリ（ベータ版、推奨）
-
-<p align="center">
-  <img src="docs/assets/desktop-demo.webp" width="900" alt="Freehand デスクトップアプリがアニメーションロゴとともに起動します。textkit プロジェクトでのリクエストは「Add a word_count function to textkit.py, with tests.」です。GPT-6-astra はコードを読み、関数と七つのテストを追加して実行し、12 件のテストがすべて成功したと報告します。">
-  <br>
-  <sub>デスクトップアプリで動作する GPT-6-astra（起動時から収録）。モデルによる 22 秒間の作業を 2 倍速で再生しています。</sub>
-</p>
-
-デスクトップアプリの使用をお勧めします。ファイル、変更内容、Git、ターミナルが会話の横に並び、セッションと設定はターミナル版と共有されます。署名済みのインストーラーはまだ公開していないため、ソースからビルドしてください（Node 22.12 以降と、[インストール](#インストール)の手順で導入した
-`freehand` が必要です）。
-
-```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
-```
-
-サインインはアプリから行うか、`freehand login` を使用します。詳しくは
-[desktop/README.md](desktop/README.md)、[docs/web-ui.md](docs/web-ui.md)、[docs/workbench.md](docs/workbench.md) を参照してください。
-
 ### ターミナル
 
 ```bash
@@ -91,6 +71,26 @@ freehand web              # the same sessions in a browser window
 
 すべてのコマンド、キー操作、スラッシュコマンド、設定については、[docs/usage.md](docs/usage.md) と
 [docs/config.md](docs/config.md) を参照してください。
+
+### デスクトップアプリ（ベータ版）
+
+<p align="center">
+  <img src="docs/assets/desktop-demo.webp" width="900" alt="Freehand デスクトップアプリがアニメーションロゴとともに起動します。textkit プロジェクトでのリクエストは「Add a word_count function to textkit.py, with tests.」です。GPT-6-astra はコードを読み、関数と七つのテストを追加して実行し、12 件のテストがすべて成功したと報告します。">
+  <br>
+  <sub>デスクトップアプリで動作する GPT-6-astra（起動時から収録）。モデルによる 22 秒間の作業を 2 倍速で再生しています。</sub>
+</p>
+
+デスクトップアプリは必須ではありません。ファイル、変更内容、Git、ターミナルが会話の横に並び、セッションと設定はターミナル版と共有されるため、一方で始めたセッションをもう一方で続けられます。署名済みのインストーラーはまだ公開していないため、ソースからビルドしてください（Node 22.12 以降と、[インストール](#インストール)の手順で導入した
+`freehand` が必要です）。
+
+```bash
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
+npm install
+npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
+```
+
+サインインはアプリから行うか、`freehand login` を使用します。詳しくは
+[desktop/README.md](desktop/README.md)、[docs/web-ui.md](docs/web-ui.md)、[docs/workbench.md](docs/workbench.md) を参照してください。
 
 ## 考え方
 

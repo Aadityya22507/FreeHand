@@ -61,27 +61,6 @@ curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh 
 
 ## 빠른 시작
 
-### 데스크톱 앱(베타, 권장)
-
-<p align="center">
-  <img src="docs/assets/desktop-demo.webp" width="900" alt="Freehand 데스크톱 앱이 애니메이션 로고와 함께 열립니다. textkit 프로젝트에서 보낸 요청은 'Add a word_count function to textkit.py, with tests.'입니다. GPT-6-astra는 코드를 읽고 함수와 테스트 일곱 개를 추가해 실행한 뒤, 테스트 12개가 모두 통과했다고 보고합니다.">
-  <br>
-  <sub>데스크톱 앱에서 실행되는 GPT-6-astra(앱 실행 시점부터 녹화). 모델이 작업한 22초를 2배속으로 재생합니다.</sub>
-</p>
-
-데스크톱 앱을 권장합니다. 파일, 변경 사항, Git, 터미널이 대화 옆에 표시되며, 세션과 설정은 터미널과 공유됩니다. 서명된
-설치 프로그램은 아직 배포되지 않았으므로 소스에서 빌드해야 합니다. Node 22.12 이상과 [설치](#설치)에서 설치한
-`freehand`가 필요합니다.
-
-```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
-```
-
-로그인은 앱에서 하거나 `freehand login`으로 할 수 있습니다. 자세한 내용은 [desktop/README.md](desktop/README.md),
-[docs/web-ui.md](docs/web-ui.md), [docs/workbench.md](docs/workbench.md)에 있습니다.
-
 ### 터미널
 
 ```bash
@@ -95,6 +74,27 @@ freehand web              # the same sessions in a browser window
 
 모든 명령, 키, 슬래시 명령, 설정은 [docs/usage.md](docs/usage.md)와 [docs/config.md](docs/config.md)에 정리되어
 있습니다.
+
+### 데스크톱 앱(베타)
+
+<p align="center">
+  <img src="docs/assets/desktop-demo.webp" width="900" alt="Freehand 데스크톱 앱이 애니메이션 로고와 함께 열립니다. textkit 프로젝트에서 보낸 요청은 'Add a word_count function to textkit.py, with tests.'입니다. GPT-6-astra는 코드를 읽고 함수와 테스트 일곱 개를 추가해 실행한 뒤, 테스트 12개가 모두 통과했다고 보고합니다.">
+  <br>
+  <sub>데스크톱 앱에서 실행되는 GPT-6-astra(앱 실행 시점부터 녹화). 모델이 작업한 22초를 2배속으로 재생합니다.</sub>
+</p>
+
+데스크톱 앱은 선택 사항입니다. 파일, 변경 사항, Git, 터미널이 대화 옆에 표시되며, 세션과 설정을 터미널과 공유하므로 한쪽에서 시작한 세션을 다른 쪽에서 이어갈 수 있습니다. 서명된
+설치 프로그램은 아직 배포되지 않았으므로 소스에서 빌드해야 합니다. Node 22.12 이상과 [설치](#설치)에서 설치한
+`freehand`가 필요합니다.
+
+```bash
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
+npm install
+npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
+```
+
+로그인은 앱에서 하거나 `freehand login`으로 할 수 있습니다. 자세한 내용은 [desktop/README.md](desktop/README.md),
+[docs/web-ui.md](docs/web-ui.md), [docs/workbench.md](docs/workbench.md)에 있습니다.
 
 ## 핵심 아이디어
 

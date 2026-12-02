@@ -58,27 +58,6 @@ already have uv, the same thing is `uv tool install --python 3.12 git+https://gi
 
 ## Quick start
 
-### Desktop app (beta, recommended)
-
-<p align="center">
-  <img src="docs/assets/desktop-demo.webp" width="900" alt="The Freehand desktop app opens with its animated logo. In the textkit project, the request 'Add a word_count function to textkit.py, with tests.' GPT-6-astra reads the code, adds the function and seven tests, runs them, and reports that all 12 tests pass.">
-  <br>
-  <sub>GPT-6-astra in the desktop app, from launch. The model's 22 seconds of work play at 2× speed.</sub>
-</p>
-
-We recommend the desktop app: files, changes, Git and a terminal sit next to the conversation, and it shares its
-sessions and settings with the terminal. Signed installers are not published yet, so build it from
-source (Node 22.12 or later, and `freehand` from [Install](#install)):
-
-```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
-```
-
-Sign in from the app, or with `freehand login`. More in [desktop/README.md](desktop/README.md),
-[docs/web-ui.md](docs/web-ui.md) and [docs/workbench.md](docs/workbench.md).
-
 ### Terminal
 
 ```bash
@@ -92,6 +71,27 @@ freehand web              # the same sessions in a browser window
 
 Every command, key, slash command and setting is in [docs/usage.md](docs/usage.md) and
 [docs/config.md](docs/config.md).
+
+### Desktop app (beta)
+
+<p align="center">
+  <img src="docs/assets/desktop-demo.webp" width="900" alt="The Freehand desktop app opens with its animated logo. In the textkit project, the request 'Add a word_count function to textkit.py, with tests.' GPT-6-astra reads the code, adds the function and seven tests, runs them, and reports that all 12 tests pass.">
+  <br>
+  <sub>GPT-6-astra in the desktop app, from launch. The model's 22 seconds of work play at 2× speed.</sub>
+</p>
+
+The desktop app is optional. It puts files, changes, Git and a terminal next to the conversation, and shares its
+sessions and settings with the terminal, so a session started in one continues in the other. Signed installers are
+not published yet, so build it from source (Node 22.12 or later, and `freehand` from [Install](#install)):
+
+```bash
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
+npm install
+npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
+```
+
+Sign in from the app, or with `freehand login`. More in [desktop/README.md](desktop/README.md),
+[docs/web-ui.md](docs/web-ui.md) and [docs/workbench.md](docs/workbench.md).
 
 ## The idea
 

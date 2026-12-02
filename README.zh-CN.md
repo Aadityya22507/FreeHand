@@ -58,26 +58,6 @@ curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh 
 
 ## 快速开始
 
-### 桌面应用（Beta，推荐）
-
-<p align="center">
-  <img src="docs/assets/desktop-demo.webp" width="900" alt="Freehand 桌面应用启动时播放 logo 动画，随后在 textkit 项目中输入“Add a word_count function to textkit.py, with tests.”，GPT-6-astra 阅读代码，添加函数和七个测试并运行，最后报告 12 个测试全部通过。">
-  <br>
-  <sub>桌面应用中的 GPT-6-astra，从启动开始录制，模型工作的 22 秒以 2 倍速播放。</sub>
-</p>
-
-我们推荐使用桌面应用：文件、改动、Git 和终端都在对话旁边，并且与终端版共用同一套会话和设置。签名安装包
-暂未发布，需要从源码构建（需要 Node 22.12 及以上，以及按[安装](#安装)装好的 `freehand`）：
-
-```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # 构建 desktop/dist/mac-arm64/Freehand.app；用 `npm start` 可以不构建直接运行
-```
-
-在应用里登录，或使用 `freehand login`。更多说明见 [desktop/README.md](desktop/README.md)、
-[docs/web-ui.md](docs/web-ui.md) 和 [docs/workbench.md](docs/workbench.md)（英文）。
-
 ### 终端
 
 ```bash
@@ -90,6 +70,26 @@ freehand web              # 在浏览器中打开同样的会话
 ```
 
 全部命令、快捷键、斜杠命令和设置见 [docs/usage.md](docs/usage.md) 和 [docs/config.md](docs/config.md)（英文）。
+
+### 桌面应用（Beta）
+
+<p align="center">
+  <img src="docs/assets/desktop-demo.webp" width="900" alt="Freehand 桌面应用启动时播放 logo 动画，随后在 textkit 项目中输入“Add a word_count function to textkit.py, with tests.”，GPT-6-astra 阅读代码，添加函数和七个测试并运行，最后报告 12 个测试全部通过。">
+  <br>
+  <sub>桌面应用中的 GPT-6-astra，从启动开始录制，模型工作的 22 秒以 2 倍速播放。</sub>
+</p>
+
+桌面应用是可选的：文件、改动、Git 和终端都在对话旁边，并且与终端版共用同一套会话和设置，在一边开始的会话可以在另一边继续。签名安装包
+暂未发布，需要从源码构建（需要 Node 22.12 及以上，以及按[安装](#安装)装好的 `freehand`）：
+
+```bash
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
+npm install
+npm run app        # 构建 desktop/dist/mac-arm64/Freehand.app；用 `npm start` 可以不构建直接运行
+```
+
+在应用里登录，或使用 `freehand login`。更多说明见 [desktop/README.md](desktop/README.md)、
+[docs/web-ui.md](docs/web-ui.md) 和 [docs/workbench.md](docs/workbench.md)（英文）。
 
 ## 理念
 

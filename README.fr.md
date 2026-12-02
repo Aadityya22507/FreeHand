@@ -63,28 +63,6 @@ avez déjà uv, l'équivalent est `uv tool install --python 3.12 git+https://git
 
 ## Démarrage rapide
 
-### Application de bureau (bêta, recommandée)
-
-<p align="center">
-  <img src="docs/assets/desktop-demo.webp" width="900" alt="L'application de bureau Freehand s'ouvre sur son logo animé. Dans le projet textkit, la requête est « Add a word_count function to textkit.py, with tests. » GPT-6-astra lit le code, ajoute la fonction et sept tests, les exécute et indique que les 12 tests réussissent.">
-  <br>
-  <sub>GPT-6-astra dans l'application de bureau, dès le lancement. Les 22 secondes de travail du modèle sont lues en accéléré (2×).</sub>
-</p>
-
-Nous recommandons l'application de bureau : les fichiers, les modifications, Git et un terminal sont affichés à côté de
-la conversation, et elle partage ses sessions et ses paramètres avec le terminal. Les programmes d'installation signés
-ne sont pas encore publiés ; compilez-la donc à partir des sources (Node 22.12 ou version ultérieure, et `freehand`
-installé comme indiqué dans [Installation](#installation)) :
-
-```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
-```
-
-Connectez-vous depuis l'application ou avec `freehand login`. Pour en savoir plus, consultez
-[desktop/README.md](desktop/README.md), [docs/web-ui.md](docs/web-ui.md) et [docs/workbench.md](docs/workbench.md).
-
 ### Terminal
 
 ```bash
@@ -98,6 +76,28 @@ freehand web              # the same sessions in a browser window
 
 Toutes les commandes, touches, commandes slash et paramètres sont décrits dans [docs/usage.md](docs/usage.md) et
 [docs/config.md](docs/config.md).
+
+### Application de bureau (bêta)
+
+<p align="center">
+  <img src="docs/assets/desktop-demo.webp" width="900" alt="L'application de bureau Freehand s'ouvre sur son logo animé. Dans le projet textkit, la requête est « Add a word_count function to textkit.py, with tests. » GPT-6-astra lit le code, ajoute la fonction et sept tests, les exécute et indique que les 12 tests réussissent.">
+  <br>
+  <sub>GPT-6-astra dans l'application de bureau, dès le lancement. Les 22 secondes de travail du modèle sont lues en accéléré (2×).</sub>
+</p>
+
+L'application de bureau est facultative : les fichiers, les modifications, Git et un terminal sont affichés à côté de
+la conversation, et elle partage ses sessions et ses paramètres avec le terminal. Les programmes d'installation signés
+ne sont pas encore publiés ; compilez-la donc à partir des sources (Node 22.12 ou version ultérieure, et `freehand`
+installé comme indiqué dans [Installation](#installation)) :
+
+```bash
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
+npm install
+npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
+```
+
+Connectez-vous depuis l'application ou avec `freehand login`. Pour en savoir plus, consultez
+[desktop/README.md](desktop/README.md), [docs/web-ui.md](docs/web-ui.md) et [docs/workbench.md](docs/workbench.md).
 
 ## L'idée
 

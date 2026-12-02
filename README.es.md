@@ -63,28 +63,6 @@ tienes uv, el equivalente es `uv tool install --python 3.12 git+https://github.c
 
 ## Inicio rápido
 
-### Aplicación de escritorio (beta, recomendada)
-
-<p align="center">
-  <img src="docs/assets/desktop-demo.webp" width="900" alt="La aplicación de escritorio de Freehand se abre con su logotipo animado. En el proyecto textkit, se envía la solicitud 'Add a word_count function to textkit.py, with tests.' GPT-6-astra lee el código, agrega la función y siete pruebas, las ejecuta e indica que las 12 pruebas pasan.">
-  <br>
-  <sub>GPT-6-astra en la aplicación de escritorio, desde el arranque. Los 22 segundos de trabajo del modelo se reproducen a velocidad 2×.</sub>
-</p>
-
-Recomendamos la aplicación de escritorio: los archivos, los cambios, Git y una terminal aparecen junto a la
-conversación, y comparte sus sesiones y su configuración con la interfaz de terminal. Aún no se han publicado
-instaladores firmados, así que compílala desde el código fuente (Node 22.12 o posterior, y `freehand` instalado como se
-indica en [Instalación](#instalación)):
-
-```bash
-git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
-npm install
-npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
-```
-
-Inicia sesión desde la aplicación o con `freehand login`. Encontrarás más información en
-[desktop/README.md](desktop/README.md), [docs/web-ui.md](docs/web-ui.md) y [docs/workbench.md](docs/workbench.md).
-
 ### Terminal
 
 ```bash
@@ -98,6 +76,28 @@ freehand web              # the same sessions in a browser window
 
 Todos los comandos, teclas, comandos de barra diagonal y opciones de configuración se describen en
 [docs/usage.md](docs/usage.md) y [docs/config.md](docs/config.md).
+
+### Aplicación de escritorio (beta)
+
+<p align="center">
+  <img src="docs/assets/desktop-demo.webp" width="900" alt="La aplicación de escritorio de Freehand se abre con su logotipo animado. En el proyecto textkit, se envía la solicitud 'Add a word_count function to textkit.py, with tests.' GPT-6-astra lee el código, agrega la función y siete pruebas, las ejecuta e indica que las 12 pruebas pasan.">
+  <br>
+  <sub>GPT-6-astra en la aplicación de escritorio, desde el arranque. Los 22 segundos de trabajo del modelo se reproducen a velocidad 2×.</sub>
+</p>
+
+La aplicación de escritorio es opcional: los archivos, los cambios, Git y una terminal aparecen junto a la
+conversación, y comparte sus sesiones y su configuración con la interfaz de terminal. Aún no se han publicado
+instaladores firmados, así que compílala desde el código fuente (Node 22.12 o posterior, y `freehand` instalado como se
+indica en [Instalación](#instalación)):
+
+```bash
+git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
+npm install
+npm run app        # builds desktop/dist/mac-arm64/Freehand.app; `npm start` runs it without building
+```
+
+Inicia sesión desde la aplicación o con `freehand login`. Encontrarás más información en
+[desktop/README.md](desktop/README.md), [docs/web-ui.md](docs/web-ui.md) y [docs/workbench.md](docs/workbench.md).
 
 ## La idea
 
