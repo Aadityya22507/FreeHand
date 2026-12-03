@@ -6,7 +6,7 @@ const { createUpdates, publishedReleases, latestRelease, installerURL, prepareMa
 const base = "https://github.com/microsoft/FreeHand/releases";
 function release(version = "0.2.0", changes = {}) {
   const names = [`Freehand-${version}-arm64.dmg`, `Freehand-${version}.dmg`, `Freehand-${version}.AppImage`,
-    `freehand-desktop_${version}_amd64.deb`];
+    `freehand-desktop_${version}_amd64.deb`, `freehand-desktop-${version}.x86_64.rpm`];
   return { tag_name: `v${version}`, draft: false, prerelease: true,
     assets: names.map((name) => ({ name, browser_download_url: `${base}/download/v${version}/${name}` })), ...changes };
 }
@@ -73,6 +73,7 @@ test("manual links select the exact architecture and package, never arbitrary as
   assert.ok(installerURL(release(), "darwin", "x64").endsWith("0.2.0.dmg"));
   assert.ok(installerURL(release(), "linux", "x64", "deb").endsWith("_amd64.deb"));
   assert.ok(installerURL(release(), "linux", "x64", "AppImage").endsWith(".AppImage"));
+  assert.ok(installerURL(release(), "linux", "x64", "rpm").endsWith(".x86_64.rpm"));
   assert.equal(installerURL(release(), "linux", "arm64"), null);
   const malicious = release();
   malicious.assets.forEach((asset) => { asset.browser_download_url = "https://example.invalid/installer"; });
@@ -251,4 +252,19 @@ test("an incomplete feed never silently falls back from Apple Silicon to Intel",
   await f.check();
   assert.equal(f.count("download"), 0);
   assert.match(f.calls.find(([name]) => name === "dialog")[1].detail, /Automatic update failed/);
+});
+
+
+test("RPM updates offer a manual RPM download, never native installation or another package format", async () => {
+  for (const missing of [false, true]) {
+    const published = release();
+    if (missing) published.assets = published.assets.filter((asset) => !asset.name.endsWith(".rpm"));
+    const f = fixture({ platform: "linux", arch: "x64", packageType: "rpm", releases: async () => [published] });
+    f.answers.push(0);
+    await f.check();
+    assert.equal(f.count("updater"), 0);
+    assert.equal(f.count("quit"), 0);
+    assert.equal(f.calls.find(([name]) => name === "open")[1], missing ? `${base}/tag/v0.2.0`
+      : `${base}/download/v0.2.0/freehand-desktop-0.2.0.x86_64.rpm`);
+  }
 });

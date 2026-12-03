@@ -41,9 +41,10 @@ Older, unaffected minimatch majors are not overridden: their export shape differ
 
 The minimatch override crosses a major version because patched 9.x/10.x releases are not currently available.
 `npm run test:build-deps` checks electron-builder's actual inclusion/exclusion filters and the glob API used by
-`@electron/universal`, plus cross-spawn argument handling. Run it after any dependency update. Remove the override
-when the upstream consumers use patched versions themselves. Do not run `npm audit fix --force` blindly: it can
-select a different electron-builder major and change packaging/signing behaviour.
+`@electron/universal`, plus cross-spawn argument handling. It also checks the build configuration against the
+builder schema and validates deb/RPM package metadata through FPM. Run it after any dependency update. Remove
+the override when the upstream consumers use patched versions themselves. Do not run `npm audit fix --force` blindly:
+it can select a different electron-builder major and change packaging/signing behaviour.
 
 Dependabot checks npm dependencies in `/desktop` weekly. To reproduce the dependency checks locally:
 
@@ -59,8 +60,11 @@ npm run test:updates
 
 - CLI and web: macOS and Linux, including Linux under WSL2. Native Windows: **coming soon**.
 - Desktop: macOS Apple Silicon/Intel and Linux x64; the release matrix uses native macOS runners and Ubuntu 24.04.
-  Linux outputs are AppImage and deb. Other Linux distributions, Linux ARM64 desktop packages and WSL2 desktop GUI
-  builds are not covered by this matrix. Native Windows desktop: **coming soon**.
+  Linux outputs are AppImage, deb and x86_64 RPM (for Fedora). The Ubuntu runner installs `rpm` and `xz-utils`
+  for RPM packaging. All three formats are kept as workflow artifacts and, when `publish` is enabled, uploaded
+  to the draft GitHub release. This does not create a dnf repository. Other Linux distributions are not tested
+  by this matrix; Linux ARM64 desktop packages and WSL2 desktop GUI builds are not covered.
+  Native Windows desktop: **coming soon**.
 
 A configured workflow is not evidence that a signed installer has shipped. See
 [desktop/README.md](../desktop/README.md) for signing, notarization and update-feed requirements.
@@ -81,12 +85,15 @@ A configured workflow is not evidence that a signed installer has shipped. See
    require a stable version and signed/notarized Mac artifacts. All builds require matching CLI/desktop versions.
 6. With `publish=true`, each native builder still uses `--publish never`. Only after CI and all platforms succeed does
    one publishing job validate and merge the manifests, then create a draft for the selected commit. It combines
-   Apple Silicon and Intel ZIP/DMG entries in `latest-mac.yml`, preserves both Linux package types, and includes
+   Apple Silicon and Intel ZIP/DMG entries in `latest-mac.yml`, preserves all three Linux package types, and includes
    `SHA256SUMS-desktop.txt`. The draft's prerelease flag matches the chosen channel. No public release is overwritten.
    An existing draft is also refused: after investigating a partial upload, remove only that draft explicitly before
    retrying. An existing tag must resolve to the selected commit; never move a published tag to retry a build.
 7. On clean target machines, verify installation, sign-in, a small task, interrupt/resume and uninstall. Before making
    the draft public, verify the signatures/notarization and perform the desktop update acceptance tests below.
+   For RPM, use a clean Fedora x86_64 machine to install with dnf, query the installed version with
+   `rpm -q freehand-desktop`, launch from the application menu, upgrade and remove with dnf (see the
+   [RPM instructions](../desktop/README.md#install-the-rpm-on-fedora)).
 
 Do not treat local partial test results or dependency-audit success as a substitute for the complete release checks.
 
@@ -108,6 +115,7 @@ Before advertising automatic updates, test two consecutive signed builds with th
    the app.
 4. Install and confirm the new app **and bundled CLI** versions, service restart, and retained sessions/settings/drafts.
    Repeat on Linux x64 for AppImage and deb, including package-manager permission failure and service recovery.
+   RPM clients should offer the matching RPM download for a manual dnf upgrade, not an AppImage or deb.
 5. For an unsigned preview, confirm the button opens the correct architecture's official installer instead of native
    installation. Clearly label the manual-install requirement in the release notes.
 

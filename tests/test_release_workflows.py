@@ -169,3 +169,31 @@ def test_desktop_checks_use_persisted_channel_and_rosetta_architecture():
     assert package["freehandUpdateChannel"] == "preview"
     assert package["freehandMacSigned"] is False
     assert package["build"]["publish"][0]["channel"] == "latest"
+
+
+def test_linux_desktop_release_builds_and_collects_rpm_alongside_existing_formats():
+    package = json.loads((ROOT / "desktop" / "package.json").read_text())
+    assert package["build"]["linux"]["target"] == ["AppImage", "deb", "rpm"]
+    assert package["homepage"] == "https://github.com/microsoft/FreeHand"
+    assert package["build"]["linux"]["maintainer"] == "Microsoft Corporation"
+    assert package["build"]["publish"] == [{
+        "provider": "github", "owner": "microsoft", "repo": "FreeHand", "releaseType": "draft", "channel": "latest",
+    }]
+
+    source = (WORKFLOWS / "desktop-release.yml").read_text()
+    packaging = job(source, "package")
+    # The native Ubuntu runner is x64; the bundled CLI and Electron must have the same architecture.
+    assert "os: [macos-15, macos-15-intel, ubuntu-24.04]" in packaging
+    linux_deps = re.search(
+        r"(?ms)^      - name: Install Linux packaging tools\n(.*?)(?=^      - )", packaging,
+    )
+    assert linux_deps
+    assert "if: runner.os == 'Linux'" in linux_deps.group(1)
+    assert "sudo apt-get install -y --no-install-recommends rpm xz-utils" in linux_deps.group(1)
+    assert packaging.index("Install Linux packaging tools") < packaging.index("npm run bundle:cli")
+    for suffix in ("AppImage", "deb", "rpm"):
+        assert f"            desktop/dist/*.{suffix}\n" in packaging
+    # Builders retain every configured format; only the joined job can publish.
+    assert "--publish always" not in source
+    assert "release-updates.js publish" in job(source, "publish")
+    assert "npx electron-builder --publish never $extra" in packaging

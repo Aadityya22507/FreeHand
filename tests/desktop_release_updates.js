@@ -19,7 +19,8 @@ function fixture(t) {
   const groups = [
     ["Freehand-macos-15", "latest-mac.yml", ["Freehand-0.2.0-arm64-mac.zip", "Freehand-0.2.0-arm64.dmg"]],
     ["Freehand-macos-15-intel", "latest-mac.yml", ["Freehand-0.2.0-mac.zip", "Freehand-0.2.0.dmg"]],
-    ["Freehand-ubuntu-24.04", "latest-linux.yml", ["Freehand-0.2.0.AppImage", "freehand-desktop_0.2.0_amd64.deb"]],
+    ["Freehand-ubuntu-24.04", "latest-linux.yml",
+      ["Freehand-0.2.0.AppImage", "freehand-desktop_0.2.0_amd64.deb", "freehand-desktop-0.2.0.x86_64.rpm"]],
   ];
   for (const [directory, manifest, names] of groups) {
     const dir = path.join(input, directory);
@@ -52,15 +53,17 @@ test("merged manifests select the correct Mac zip and Linux package in the real 
   const linux = parseUpdateInfo(fs.readFileSync(path.join(f.output, "latest-linux.yml"), "utf8"));
   assert.ok(findFile(resolveFiles(linux, base), "deb").url.pathname.endsWith("_amd64.deb"));
   assert.ok(findFile(resolveFiles(linux, base), "AppImage").url.pathname.endsWith(".AppImage"));
+  assert.equal(linux.files.length, 3);
+  assert.ok(findFile(resolveFiles(linux, base), "rpm").url.pathname.endsWith(".x86_64.rpm"));
   const checksums = fs.readFileSync(path.join(f.output, "SHA256SUMS-desktop.txt"), "utf8").trim().split("\n");
-  assert.equal(checksums.length, 12);
+  assert.equal(checksums.length, 13);
   for (const line of checksums) {
     const [hash, name] = line.split("  ");
     assert.equal(hash, crypto.createHash("sha256").update(fs.readFileSync(path.join(f.output, name))).digest("hex"));
   }
 });
 
-for (const corruption of ["version", "sha512", "size", "missing-arch", "missing-deb", "missing-blockmap",
+for (const corruption of ["version", "sha512", "size", "missing-arch", "missing-deb", "missing-rpm", "missing-blockmap",
   "duplicate", "traversal", "url", "minimumSystemVersion"]) {
   test(`merging rejects ${corruption} before publishing`, async (t) => {
     const f = fixture(t), info = yaml.load(fs.readFileSync(f.manifest, "utf8"));
@@ -75,6 +78,9 @@ for (const corruption of ["version", "sha512", "size", "missing-arch", "missing-
     if (corruption === "missing-arch") fs.rmSync(path.join(f.input, "Freehand-macos-15-intel"), { recursive: true });
     if (corruption === "missing-deb") {
       fs.unlinkSync(path.join(f.input, "Freehand-ubuntu-24.04/freehand-desktop_0.2.0_amd64.deb"));
+    }
+    if (corruption === "missing-rpm") {
+      fs.unlinkSync(path.join(f.input, "Freehand-ubuntu-24.04/freehand-desktop-0.2.0.x86_64.rpm"));
     }
     if (corruption === "missing-blockmap") {
       fs.unlinkSync(path.join(f.input, "Freehand-macos-15/Freehand-0.2.0-arm64-mac.zip.blockmap"));
@@ -114,6 +120,7 @@ test("publishing creates exactly one preview draft for the selected commit", asy
   assert.ok(args.includes("--draft")); assert.ok(args.includes("--prerelease"));
   assert.ok(args.includes(options.commit)); assert.ok(!args.includes("--clobber"));
   assert.equal(args.filter((arg) => arg.endsWith("latest-mac.yml")).length, 1);
+  assert.equal(args.filter((arg) => arg.endsWith("freehand-desktop-0.2.0.x86_64.rpm")).length, 1);
 });
 
 for (const draft of [true, false]) {

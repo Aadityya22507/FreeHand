@@ -24,7 +24,8 @@ async function hashFile(file, algorithm, encoding) {
 function assets(version) {
   const mac = [`Freehand-${version}-mac.zip`, `Freehand-${version}-arm64-mac.zip`,
     `Freehand-${version}.dmg`, `Freehand-${version}-arm64.dmg`];
-  const linux = [`Freehand-${version}.AppImage`, `freehand-desktop_${version}_amd64.deb`];
+  const linux = [`Freehand-${version}.AppImage`, `freehand-desktop_${version}_amd64.deb`,
+    `freehand-desktop-${version}.x86_64.rpm`];
   return { mac, linux };
 }
 
