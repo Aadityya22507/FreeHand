@@ -631,7 +631,7 @@ def test_web_e2e_up_and_down_go_through_sent_messages_and_back_to_the_draft(tmp_
         for text, n in (("first message", 1), ("second\nmessage", 2)):
             _type(chrome_page, text)
             _press(chrome_page, "Enter", 13)
-            chrome_page.wait_for(f"view.state && !view.state.busy && view.sent.length === {n}")
+            chrome_page.wait_for(f"view.state && !view.state.busy && !view.sending && view.sent.length === {n}")
         _type(chrome_page, "unfinished")
         _press(chrome_page, "ArrowUp", 38)                  # a draft is left only from its start: first the caret
         assert chrome_page.eval(value) == "unfinished" and chrome_page.eval("input.selectionStart") == 0
