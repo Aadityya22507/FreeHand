@@ -21,6 +21,7 @@ Standard library only, except the Anthropic provider, which imports the official
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import http.client
 import json
@@ -35,6 +36,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 from typing import Any, Callable, Iterator
 
 try:                                   # imported as freehand.runtime.providers
@@ -163,6 +165,23 @@ def _retry_after(headers: Any) -> float | None:
 def response_timeout(agent: Any) -> float:
     value = agent.cfg.get("stream_idle_timeout_ms")
     return max(0.001, float(300000 if value is None else value) / 1000)
+
+
+def image_mime(data: bytes) -> str:
+    """Supported image MIME sniffed from the leading bytes, or "" when the payload is not one.
+
+    The extension is not evidence: a .png that is an HTML error page, a truncated download or a placeholder will be
+    rejected by the API for the whole request, and because the part stays in the transcript every later turn (and every
+    crash resume) fails the same way. Sniffing keeps a bad file a tool error the model can see and work around."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    if data[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return ""
 
 
 def _data_url(url: str) -> tuple[str, str] | None:
@@ -1240,12 +1259,69 @@ class Anthropic:
         return [{"name": t["name"], "description": t["description"], "input_schema": t["parameters"],
                  "eager_input_streaming": True} for t in specs]
 
+    @staticmethod
+    def valid_image_source(source: Any) -> bool:
+        """Check the source schema, not the payload: existing API-native images must keep their bytes and URLs."""
+        if not isinstance(source, dict):
+            return False
+        if source.get("type") == "url":
+            return isinstance(source.get("url"), str) and bool(source["url"])
+        return (source.get("type") == "base64"
+                and source.get("media_type") in ("image/png", "image/jpeg", "image/gif", "image/webp")
+                and isinstance(source.get("data"), str) and bool(source["data"]))
+
+    def materialize_images(self, items: list[dict[str, Any]], workdir: str) -> list[dict[str, Any]]:
+        """Resolve local image blocks only on the wire, so a bad attachment cannot poison later turns."""
+        def image(block: dict[str, Any]) -> dict[str, Any]:
+            if self.valid_image_source(block.get("source")):
+                return block
+            cache = {"cache_control": block["cache_control"]} if "cache_control" in block else {}
+
+            def unavailable(reason: str) -> dict[str, Any]:
+                return {"type": "text", "text": "[harness] image not sent: " + reason, **cache}
+
+            raw = block.get("path")
+            if not isinstance(raw, str) or not raw:
+                return unavailable("missing or invalid source and no local image path.")
+            if "\x00" in raw:
+                return unavailable("local image path contains a NUL byte.")
+            try:
+                path = Path(raw).expanduser()
+                if not path.is_absolute():
+                    path = Path(workdir) / path
+                # Pipes and devices can block a model call indefinitely; only regular files are attachments.
+                if not path.is_file():
+                    return unavailable(f"{raw!r} does not exist or is not a regular file.")
+                with path.open("rb") as f:
+                    head = f.read(12)
+                    mime = image_mime(head)
+                    if not mime:
+                        return unavailable(f"{raw!r} is not a supported PNG, JPEG, GIF or WEBP image.")
+                    data = head + f.read()
+            except (OSError, ValueError, RuntimeError) as exc:
+                return unavailable(f"could not read {raw!r}: {exc}")
+            return {"type": "image", "source": {"type": "base64", "media_type": mime,
+                                               "data": base64.b64encode(data).decode("ascii")}, **cache}
+
+        def content(blocks: list[Any]) -> list[Any]:
+            out = []
+            for b in blocks:
+                if isinstance(b, dict) and b.get("type") == "image":
+                    out.append(image(b))
+                elif isinstance(b, dict) and b.get("type") == "tool_result" and isinstance(b.get("content"), list):
+                    out.append({**b, "content": content(b["content"])})
+                else:
+                    out.append(b)
+            return out
+
+        return [{**m, "content": content(m["content"])} if isinstance(m.get("content"), list) else m for m in items]
+
     def params(self, agent: Any) -> dict[str, Any]:
         cfg = agent.cfg
         model = cfg["model"]
         old = claude_name(model).startswith(NO_ADAPTIVE_THINKING)
         max_tokens = int(cfg.get("max_output_tokens") or (64000 if old else MAX_TOKENS))
-        messages = self.sendable(agent.items)
+        messages = self.materialize_images(self.sendable(agent.items), cfg.get("workdir") or "/app")
         system = takes_system(model)
         # A system message must precede an assistant message or end the list. One that does not (the person's next
         # message, or an item the model appended to its transcript, follows it), and every one on a model that takes

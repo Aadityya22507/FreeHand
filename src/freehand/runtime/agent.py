@@ -68,6 +68,7 @@ except ImportError:                    # run as a script (container mode): its o
 # Re-exported: the stream helpers live with the providers.
 StreamFailure, StreamInterrupted = _providers.StreamFailure, _providers.StreamInterrupted
 iter_sse, read_stream = _providers.iter_sse, _providers.read_stream
+image_mime = _providers.image_mime
 
 VERSION = "0.1.1"
 H = Path(os.environ.get("FREEHAND_SESSION", "/freehand"))
@@ -245,7 +246,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
                                  "the full text is saved under log/outputs/",
         "image_max_bytes": "largest image file attached from the person's message (pasted, dropped or named)",
         "status_line": "append a one-line status (turn, context size, tokens, cost, elapsed) after every turn",
-        "max_turns": "the loop stops after this many turns",
+        "max_turns": "maximum loop iterations per run or user message; null = unlimited",
         "max_cost_usd": "the loop stops when the accumulated cost exceeds this; null = unlimited",
         "pricing_per_token": "USD per token used for the cost shown to you: input, cached_input, output and optionally "
                              "cache_write (default: the input rate); null = the built-in price of the model (a gateway "
@@ -348,23 +349,6 @@ def src_hash(src: Path) -> str:
             h.update(str(p.relative_to(src)).encode())
             h.update(p.read_bytes())
     return h.hexdigest()
-
-
-def image_mime(data: bytes) -> str:
-    """Supported image MIME sniffed from the leading bytes, or "" when the payload is not one.
-
-    The extension is not evidence: a .png that is an HTML error page, a truncated download or a placeholder will be
-    rejected by the API for the whole request, and because the part stays in the transcript every later turn (and every
-    crash resume) fails the same way. Sniffing keeps a bad file a tool error the model can see and work around."""
-    if data[:8] == b"\x89PNG\r\n\x1a\n":
-        return "image/png"
-    if data[:3] == b"\xff\xd8\xff":
-        return "image/jpeg"
-    if data[:6] in (b"GIF87a", b"GIF89a"):
-        return "image/gif"
-    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
-        return "image/webp"
-    return ""
 
 
 def image_part(data: bytes) -> dict[str, Any] | None:
@@ -1663,12 +1647,14 @@ class Agent:
         """Call the model and run its tools until the turn ends; returns (status, summary). A turn ends when the model
         replies without a tool call (summary = the reply; status "done" headless, "replied" interactive) or a stop
         condition is reached."""
+        # Keep session-wide turn numbers while giving each run its own loop budget.
+        start_turn = self.meta["turn"]
         empty_replies = 0
         progress = _progress.Reminder() if self.cfg.get("progress_updates") is True else None
         overflow_compacted = False
         while True:
             m = self.meta
-            if m["turn"] >= int(self.cfg.get("max_turns") or 10**9):
+            if m["turn"] - start_turn >= int(self.cfg.get("max_turns") or 10**9):
                 return "stopped_max_turns", f"max_turns={self.cfg.get('max_turns')} reached"
             if self.cfg.get("max_cost_usd") and m["cost_usd"] >= float(self.cfg["max_cost_usd"]):
                 return "stopped_max_cost", f"max_cost_usd={self.cfg.get('max_cost_usd')} reached"
@@ -1716,16 +1702,16 @@ class Agent:
                     continue
                 if exc.status == 400 and UNPAIRED.search(exc.body) and self.repair_tool_pairs():
                     continue
-                if (((exc.status == 400 and re.search(r"image|vision|multimodal", exc.body, re.I))
+                if (((exc.status in (400, 422) and re.search(r"image|vision|multimodal", exc.body, re.I))
                      or (exc.status == 200 and image_input_error(exc.body)))
                         and self.provider.strip_images(self.items)):
                     # A rejected image part poisons every later request, including crash resumes: drop the attachments
                     # and keep going rather than losing the run.
                     # strip_images already leaves the existing rejection marker in place of each image.
-                    if exc.status == 400:
-                        self.append_note("[harness] the API rejected an attached image (HTTP 400), so every "
-                                         "image attached so far was removed from your transcript. Inspect such "
-                                         "files with bash before viewing them. Error: " + exc.body[:1000])
+                    if exc.status in (400, 422):
+                        self.append_note(f"[harness] the API rejected an attached image (HTTP {exc.status}), "
+                                         "so every image attached so far was removed from your transcript. "
+                                         "Inspect such files with bash before viewing them. Error: " + exc.body[:1000])
                     self.journal("image_strip", error=exc.body[:1000])
                     self.save_transcript()
                     self.save_meta()
