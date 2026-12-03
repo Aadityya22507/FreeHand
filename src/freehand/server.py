@@ -34,7 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from freehand import __version__, export, mcp, modelicons, session, ui, usercommands, workbench
+from freehand import __version__, connections, export, mcp, modelicons, session, ui, usercommands, workbench
 from freehand.control import IMAGES_MAX, ControlError, Controller, history
 from freehand.runtime import auth, providers
 from freehand.runtime.agent import plan_signs
@@ -849,8 +849,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json({"models": ui.models_now(cfg), "current": cfg.get("model"),
                            "models_scope": ui.models_scope(cfg)})
             except Exception as exc:  # noqa: BLE001  (no key, no network, a service without a model list)
-                why = str(exc) if isinstance(exc, LookupError) else f"Could not list models: {exc}"
-                raise ApiError(502, why) from None
+                code, message = connections.discovery_error(exc)
+                raise ApiError(502, message, code="discovery_" + code) from None
         elif len(parts) == 3 and parts[:2] == ["api", "model-icons"] and parts[2].endswith(".svg"):
             body = modelicons.svg(parts[2][:-4])
             if body is None:
@@ -964,8 +964,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json({"models": ui.models_now(cfg), "current": cfg.get("model"),
                            "models_scope": ui.models_scope(cfg)})
             except Exception as exc:  # noqa: BLE001  (no key, no network, a service without a model list)
-                why = str(exc) if isinstance(exc, LookupError) else f"Could not list models: {exc}"
-                raise ApiError(502, why) from None
+                code, message = connections.discovery_error(exc)
+                raise ApiError(502, message, code="discovery_" + code) from None
         elif len(parts) == 4 and parts[:2] == ["api", "sessions"] and parts[3] == "events":
             raw_after = self.headers.get("Last-Event-ID") or query.get("after")
             after = int(raw_after) if raw_after and raw_after.isdigit() else None
