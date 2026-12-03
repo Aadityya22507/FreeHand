@@ -10,6 +10,8 @@ All notable changes to Freehand are recorded here. The format follows
 - Linux x86_64 RPM desktop packages for installation with dnf on Fedora, built and published alongside AppImage and deb.
 
 ### Fixed
+- After a desktop update, a busy older background service is replaced automatically once idle, preserving drafts
+  and the selected conversation instead of silently continuing to run the old build (#45).
 - The macOS desktop app uses the system CA file by default, so OpenRouter model lists and ChatGPT sign-in no longer
   require a Homebrew certificate file (#69).
 - The READMEs list the deb and rpm Linux installers next to the AppImage, matching what releases publish.
