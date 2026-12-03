@@ -554,6 +554,16 @@ class ModelError(Exception):
         self.code = _auth.error_code(body)
         self.retried_s = 0.0
 
+    def rejects_transcript_edit(self) -> bool:
+        if self.status == 400:
+            return True
+        # A gateway can accept the HTTP request and reject its tool history inside the stream.
+        if self.status != 200 or self.code not in ("validation_error", "invalid_request_error"):
+            return False
+        message = error_detail(self.body)
+        return ("no tool call found for function call output" in message.lower()
+                or bool(UNPAIRED.search(message)))
+
 
 def image_input_error(body: str) -> bool:
     """Some gateways report image validation as an HTTP 200 stream with an unknown error code."""
@@ -1266,7 +1276,8 @@ class Agent:
             except StreamFailure as exc:
                 self._check_cancel()
                 last = ModelError(429 if exc.code == USAGE_LIMIT_CODE else 200, exc.body)
-                if exc.code in NON_RETRYABLE_CODES or image_input_error(exc.body):
+                if (exc.code in NON_RETRYABLE_CODES or image_input_error(exc.body)
+                        or (self.edited_pending and last.rejects_transcript_edit())):
                     raise last from None
                 retry_after = exc.retry_after
                 if exc.code in ("server_overloaded", "policy_capacity_unavailable") and retry_after is None:
@@ -1700,10 +1711,12 @@ class Agent:
                     window = f" of {int(self.cfg['context_window']):,}" if self.cfg.get("context_window") else ""
                     return "context_full", (f"the context no longer fits the model's window{window} tokens "
                                             f"(last request: {m['last_context_tokens']:,} tokens before this turn)")
-                if exc.status == 400 and (self.state_dir / "transcript.last_good.json").exists() and self.edited_pending:
-                    good = json.loads((self.state_dir / "transcript.last_good.json").read_text(encoding="utf-8"))["items"]
-                    self.items = good
-                    self.append_note(f"[harness] the API rejected your edited transcript (HTTP 400); the last accepted transcript was restored. Error: {exc.body[:1500]}")
+                last_good = self.state_dir / "transcript.last_good.json"
+                if self.edited_pending and exc.rejects_transcript_edit() and last_good.is_file():
+                    self.items = json.loads(last_good.read_text(encoding="utf-8"))["items"]
+                    reason = "HTTP 400" if exc.status == 400 else "stream validation"
+                    self.append_note(f"[harness] the API rejected your edited transcript ({reason}); "
+                                     f"the last accepted transcript was restored. Error: {exc.body[:1500]}")
                     self.journal("transcript_revert", error=exc.body[:1500])
                     self.edited_pending = False
                     self.save_transcript()
