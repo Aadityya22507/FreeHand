@@ -94,8 +94,18 @@ Todos los comandos, teclas, comandos de barra diagonal y opciones de configuraci
 </p>
 
 La aplicación de escritorio es opcional: los archivos, los cambios, Git y una terminal aparecen junto a la
-conversación, y comparte sus sesiones y su configuración con la interfaz de terminal. Aún no se han publicado
-instaladores firmados, así que compílala desde el código fuente (Node 22.12 o posterior, y `freehand` instalado como se
+conversación, y comparte sus sesiones y su configuración con la interfaz de terminal.
+
+Los instaladores de vista previa sin firmar (macOS Apple Silicon `.dmg`/`.zip` y Linux `.AppImage`) están disponibles
+en [GitHub Releases](https://github.com/microsoft/FreeHand/releases). Como todavía no hay compilaciones firmadas y
+notarizadas para macOS, arrastra **Freehand.app** a **Applications** y elimina el atributo de cuarentena una vez antes
+de abrirla:
+
+```bash
+xattr -cr /Applications/Freehand.app
+```
+
+También puedes compilarla desde el código fuente (Node 22.12 o posterior, y `freehand` instalado como se
 indica en [Instalación](#instalación)):
 
 ```bash

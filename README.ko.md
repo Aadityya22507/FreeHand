@@ -91,8 +91,17 @@ freehand web              # the same sessions in a browser window
   <sub>데스크톱 앱에서 실행되는 GPT-6-astra(앱 실행 시점부터 녹화). 모델이 작업한 22초를 2배속으로 재생합니다.</sub>
 </p>
 
-데스크톱 앱은 선택 사항입니다. 파일, 변경 사항, Git, 터미널이 대화 옆에 표시되며, 세션과 설정을 터미널과 공유하므로 한쪽에서 시작한 세션을 다른 쪽에서 이어갈 수 있습니다. 서명된
-설치 프로그램은 아직 배포되지 않았으므로 소스에서 빌드해야 합니다. Node 22.12 이상과 [설치](#설치)에서 설치한
+데스크톱 앱은 선택 사항입니다. 파일, 변경 사항, Git, 터미널이 대화 옆에 표시되며, 세션과 설정을 터미널과 공유하므로 한쪽에서 시작한 세션을 다른 쪽에서 이어갈 수 있습니다.
+
+서명되지 않은 미리 보기 설치 파일(macOS Apple Silicon `.dmg`/`.zip` 및 Linux `.AppImage`)은
+[GitHub Releases](https://github.com/microsoft/FreeHand/releases)에서 다운로드할 수 있습니다. 서명 및 공증된 macOS
+빌드는 아직 배포되지 않았으므로, **Freehand.app**을 **Applications**로 옮긴 뒤 처음 실행하기 전에 터미널에서 다음 명령을 한 번 실행해 격리 속성을 해제하세요.
+
+```bash
+xattr -cr /Applications/Freehand.app
+```
+
+또는 소스에서 직접 빌드할 수도 있습니다. Node 22.12 이상과 [설치](#설치)에서 설치한
 `freehand`가 필요합니다.
 
 ```bash

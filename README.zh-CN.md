@@ -87,8 +87,17 @@ freehand web              # 在浏览器中打开同样的会话
   <sub>桌面应用中的 GPT-6-astra，从启动开始录制，模型工作的 22 秒以 2 倍速播放。</sub>
 </p>
 
-桌面应用是可选的：文件、改动、Git 和终端都在对话旁边，并且与终端版共用同一套会话和设置，在一边开始的会话可以在另一边继续。签名安装包
-暂未发布，需要从源码构建（需要 Node 22.12 及以上，以及按[安装](#安装)装好的 `freehand`）：
+桌面应用是可选的：文件、改动、Git 和终端都在对话旁边，并且与终端版共用同一套会话和设置，在一边开始的会话可以在另一边继续。
+
+[GitHub Releases](https://github.com/microsoft/FreeHand/releases) 已提供未签名预览版安装包（macOS Apple Silicon
+`.dmg`/`.zip` 及 Linux `.AppImage`）。由于正式的 Apple 签名公证安装包暂未发布，macOS 用户下载后请先将
+**Freehand.app** 拖入 **Applications**，首次打开前在终端执行一次以下命令解除隔离属性：
+
+```bash
+xattr -cr /Applications/Freehand.app
+```
+
+也可以从源码构建（需要 Node 22.12 及以上，以及按[安装](#安装)装好的 `freehand`）：
 
 ```bash
 git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop

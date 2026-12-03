@@ -89,8 +89,17 @@ Every command, key, slash command and setting is in [docs/usage.md](docs/usage.m
 </p>
 
 The desktop app is optional. It puts files, changes, Git and a terminal next to the conversation, and shares its
-sessions and settings with the terminal, so a session started in one continues in the other. Signed installers are
-not published yet, so build it from source (Node 22.12 or later, and `freehand` from [Install](#install)):
+sessions and settings with the terminal, so a session started in one continues in the other.
+
+Unsigned preview installers (macOS Apple Silicon `.dmg`/`.zip` and Linux `.AppImage`) are available on
+[GitHub Releases](https://github.com/microsoft/FreeHand/releases). Because signed and notarized macOS builds are not
+published yet, drag **Freehand.app** into **Applications** and clear the quarantine attribute once before opening:
+
+```bash
+xattr -cr /Applications/Freehand.app
+```
+
+Or build it from source (Node 22.12 or later, and `freehand` from [Install](#install)):
 
 ```bash
 git clone https://github.com/microsoft/FreeHand.git && cd FreeHand/desktop
