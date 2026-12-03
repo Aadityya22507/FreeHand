@@ -17,6 +17,8 @@ All notable changes to Freehand are recorded here. The format follows
   explicitly selected tiers are forwarded unchanged, while an unset tier leaves requests unchanged (#32).
 
 ### Fixed
+- Web and desktop branch pickers show every local branch in a scrollable, searchable list, including older branches
+  such as `main`, for both switching branches and choosing a new worktree base.
 - Terminal image attachments in WSL accept Windows drive and UNC paths from drag-and-drop or pasted text,
   preserving literal backslashes and using `wslpath` for mount translation.
 - Saving a new connection or changing its endpoint or credentials checks its model list in the background,
