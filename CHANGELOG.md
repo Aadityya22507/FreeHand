@@ -19,6 +19,7 @@ All notable changes to Freehand are recorded here. The format follows
   reports one required result, and avoids rerunning the full suite during desktop packaging.
 
 ### Fixed
+- Linux deb packaging supplies the required project homepage and maintainer metadata.
 - Updating the background server tolerates an incomplete HTTP response from the exiting older process.
 - Office attachments (`.docx`, `.xlsx`, `.pptx`) are no longer mistaken for text files; the desktop app sends their
   local file references. Failed or unsupported attachments stay visible and must be removed or reattached before

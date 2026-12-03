@@ -3,6 +3,7 @@
   "productName": "Freehand",
   "version": "0.1.1",
   "description": "A local-first AI workbench with a bundled Freehand CLI.",
+  "homepage": "https://github.com/microsoft/FreeHand",
   "license": "MIT",
   "private": true,
   "main": "main.js",
@@ -46,6 +47,7 @@
     "linux": {
       "icon": "build/icon.png",
       "category": "Development",
+      "maintainer": "Microsoft Corporation",
       "target": [
         "AppImage",
         "deb"
