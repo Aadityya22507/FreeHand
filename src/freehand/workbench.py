@@ -22,9 +22,10 @@ from freehand.terminals import Terminal
 
 
 class WorkbenchError(ValueError):
-    def __init__(self, message: str, status: int = 400) -> None:
+    def __init__(self, message: str, status: int = 400, *, code: str = "workbench") -> None:
         super().__init__(message)
         self.status = status
+        self.code = code
 
 
 def require(condition: Any, message: str, status: int = 400) -> None:

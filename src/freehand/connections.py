@@ -8,10 +8,11 @@ from pathlib import Path
 import re
 from typing import Any
 import uuid
+import urllib.error
 
 from freehand import session
 from freehand.runtime import auth, providers
-from freehand.workbench import endpoint, require, validate_advanced
+from freehand.workbench import WorkbenchError, endpoint, require, validate_advanced
 
 
 def config_of(settings: dict) -> dict:
@@ -155,6 +156,7 @@ def mutate(request: dict) -> dict:
         key = request.get("key")
         require(key is None or isinstance(key, str) and 0 < len(key.strip()) <= 20000, "Invalid API key.")
         require(not (key and request.get("remove_key")), "Choose either replacing or removing the key.")
+    check_required = False
     with session._settings_lock():
         data = materialize(session.read_settings())
         profiles = data["connections"]
@@ -169,6 +171,9 @@ def mutate(request: dict) -> dict:
             # Custom connections get isolated credentials unless the person explicitly shares a variable.
             if not config.get("api_key_env") and not config.get("gateway") and cid != "current":
                 config["api_key_env"] = f"FREEHAND_CONNECTION_{cid.upper()}_API_KEY"
+            previous = profiles.get(cid)
+            check_required = (previous is None or identity(previous["config"]) != identity(config)
+                              or bool(key) or request.get("remove_key", False))
             if key or request.get("remove_key"):
                 env = (config.get("gateway") or {}).get("api_key_env") or config.get("api_key_env")
                 env = env or providers.get(config["provider"]).api_key_env
@@ -197,7 +202,7 @@ def mutate(request: dict) -> dict:
         except OSError:
             require(False, "Could not save the connection. A submitted credential change may already be saved; "
                     "check disk permissions and try again.", 500)
-    return {"id": cid, "ok": True}
+    return {"id": cid, "ok": True, "check_required": check_required}
 
 
 def models(request: dict, cwd: Path) -> dict:
@@ -219,8 +224,33 @@ def models(request: dict, cwd: Path) -> dict:
         cfg.update(session.gateway_route(str(config.get("model") or session.DEFAULT_MODEL), gw))
     try:
         return {"models": ui.list_models(cfg), "current": cfg.get("model")}
-    except Exception:
-        # Third-party errors may include request headers or URLs containing secrets.
-        require(False, "Could not load models. Check the endpoint, credentials and network. "
-                "This service may not support model discovery; a model ID can still be entered manually.", 502)
-    return {}
+    except Exception as exc:
+        code, message = discovery_error(exc)
+        raise WorkbenchError(message, 502, code="discovery_" + code) from None
+
+
+def discovery_error(exc: Exception) -> tuple[str, str]:
+    # Only known categories and numeric status codes leave the server: third-party text can contain credentials.
+    status = exc.code if isinstance(exc, urllib.error.HTTPError) else getattr(exc, "status_code", None)
+    if type(status) is int:
+        if status == 401:
+            return "unauthorized", "Authentication failed (HTTP 401). Check the API key or sign in again."
+        if status == 403:
+            return "forbidden", "Access denied (HTTP 403). Check this credential's permissions."
+        if status in (404, 405):
+            return "unsupported", (f"Model list endpoint not found or unsupported (HTTP {status}). "
+                                   "Check the address; a model ID can still be entered manually.")
+        if status in (408, 504):
+            return "timeout", "Connection check timed out. Try again later."
+        return "http", f"The service could not list models (HTTP {status}). Try again later."
+    reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+    if isinstance(reason, TimeoutError) or type(reason).__name__ == "APITimeoutError":
+        return "timeout", "Connection check timed out. Try again later."
+    if isinstance(exc, (auth.NeedLogin, LookupError)):
+        return "credentials", "Credentials are unavailable. Check the key variable or sign in again."
+    if isinstance(exc, auth.AuthError):
+        return "signin", "Could not refresh the sign-in. Check the network or sign in again."
+    if isinstance(exc, (urllib.error.URLError, ConnectionError, OSError)) or type(exc).__name__ == "APIConnectionError":
+        return "network", "Could not reach the service. Check the address, network and TLS certificates."
+    return "unknown", ("Could not load models. This service may not support model discovery; "
+                       "a model ID can still be entered manually.")

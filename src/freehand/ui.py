@@ -2891,18 +2891,15 @@ def _fetch_models(cfg: dict[str, Any]) -> list[str]:
                                                     str(gw["api_base"]))]
     official = str(cfg.get("api_base") or "").rstrip("/") == providers.get(providers.RESPONSES).api_base
     if provider == "openai-responses" and official and plan_signs(cfg):
-        token = auth.Store().access_token()
-        try:
-            session.refresh_models(token, cfg["api_base"])     # keeps context windows current
-        except Exception:  # noqa: BLE001
-            pass
-        return [m["slug"] for m in auth.list_models(token, cfg["api_base"])]
+        token = auth.Store().access_token(timeout=5)
+        models = session.refresh_models(token, cfg["api_base"], timeout=5)
+        return [m["slug"] for m in models if m.get("visibility", "list") == "list" and m.get("slug")]
     key = None if cfg.get("auth") == "none" else providers.api_key(str(cfg.get("api_key_env") or ""))
     if provider == "anthropic":
         if not key:
             raise LookupError("No Anthropic API key: `freehand login anthropic` saves one "
                               f"(or set ${cfg.get('api_key_env')}).")
-        return [m["slug"] for m in session.refresh_models(key, cfg["api_base"], provider)]
+        return [m["slug"] for m in session.refresh_models(key, cfg["api_base"], provider, timeout=5)]
     can_list = key or provider == "openai-chat" or cfg.get("auth") == "none"
     return [m["slug"] for m in auth.list_models(key, cfg["api_base"])] if can_list else []
 

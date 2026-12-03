@@ -753,7 +753,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self.get(url.path, query)
         except workbench.WorkbenchError as exc:
-            self.json({"error": str(exc), "code": "workbench"}, exc.status)
+            self.json({"error": str(exc), "code": exc.code}, exc.status)
         except ApiError as exc:
             self.json(exc.payload, exc.status)
         except (ControlError, session.SettingsError) as exc:
@@ -975,7 +975,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.close_connection = True
             self.json(exc.payload, exc.status)
         except workbench.WorkbenchError as exc:
-            self.json({"error": str(exc), "code": "workbench"}, exc.status)
+            self.json({"error": str(exc), "code": exc.code}, exc.status)
         except (ControlError, session.SettingsError) as exc:
             self.json({"error": str(exc), "code": "refused", "detail": getattr(exc, "detail", "")}, 409)
         except Exception as exc:  # noqa: BLE001

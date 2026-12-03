@@ -106,7 +106,83 @@
     const query = new URLSearchParams({ ...(sid ? { session: sid } : {}), ...data });
     return api(`/api/workbench/${name}?${query}`);
   };
-  const post = (name, data = {}, sid = view.session) => api(`/api/workbench/${name}`, { session: sid, ...data });
+  const post = async (name, data = {}, sid = view.session) => {
+    const result = await api(`/api/workbench/${name}`, { session: sid, ...data });
+    // Saving stays independent of the network, whichever editor submitted the connection.
+    if (name === "connection" && result.check_required) checkConnection(result.id, sid, true);
+    if (name === "connection" && data.operation === "delete") connectionChecks.delete(data.id);
+    return result;
+  };
+  const connectionChecks = new Map();
+  const updateConnectionChecks = () => document.querySelectorAll("[data-connection-check]")
+    .forEach((node) => node.updateCheck());
+  const discoveryMessage = (error) => {
+    const messages = {
+      discovery_unauthorized: "认证失败（HTTP 401），请检查 API 密钥或重新登录。",
+      discovery_forbidden: "访问被拒绝（HTTP 403），请检查凭据权限。",
+      discovery_unsupported: "未找到模型列表接口或接口不受支持，请检查地址；仍可手动填写模型 ID。",
+      discovery_timeout: "连接检查超时，可稍后重试。",
+      discovery_credentials: "凭据不可用，请检查密钥变量或重新登录。",
+      discovery_signin: "无法刷新登录，请检查网络或重新登录。",
+      discovery_network: "无法访问服务，请检查地址、网络和 TLS 证书。",
+      discovery_unknown: "无法加载模型列表，服务可能不支持此功能；仍可手动填写模型 ID。",
+    };
+    return tr(error.message, messages[error.code]);
+  };
+  const checkConnection = (id, sid, force = false) => {
+    const previous = connectionChecks.get(id);
+    if (previous && !force) return previous.promise;
+    const check = { pending: true, models: null, error: null };
+    connectionChecks.set(id, check);
+    check.promise = (async () => {
+      let timer;
+      try {
+        // Bound what the person waits for even during DNS resolution or a sign-in refresh.
+        const got = await Promise.race([post("connection-models", { id }, sid), new Promise((resolve, reject) => {
+          timer = setTimeout(() => reject(Object.assign(new Error("Connection check timed out. Try again later."),
+            { code: "discovery_timeout" })), 5000);
+        })]);
+        check.models = got.models;
+      } catch (error) { check.error = error; }
+      finally {
+        clearTimeout(timer);
+        check.pending = false;
+        // A newer save owns the status; late results from an older address or key must not repaint it.
+        if (connectionChecks.get(id) === check) updateConnectionChecks();
+      }
+      return check;
+    })();
+    updateConnectionChecks();
+    return check.promise;
+  };
+  const connectionCheckCard = (id, sid, current = () => true, changed = () => {}) => {
+    const status = el("span", "connection-check-status");
+    status.setAttribute("role", "status");
+    const retry = button(tr("Check again", "重新检查"), () => checkConnection(id, sid, true));
+    const node = card(tr("Connection check", "连接检查"), "", retry);
+    node.classList.add("connection-check");
+    node.dataset.connectionCheck = id;
+    node.querySelector(".what").append(status);
+    let rendered = null, pending;
+    node.updateCheck = () => {
+      node.hidden = !current();
+      if (node.hidden) return;
+      const check = connectionChecks.get(id);
+      retry.disabled = Boolean(check?.pending);
+      retry.textContent = check ? tr("Check again", "重新检查") : tr("Check connection", "检查连接");
+      status.textContent = !check ? tr("Lists models using the saved address and credentials.",
+        "使用已保存的地址和凭据获取模型列表。") : tr("Saved · ", "已保存 · ") + (check.pending
+        ? tr("Checking connection…", "正在检查连接…") : check.error ? discoveryMessage(check.error)
+          : check.models?.length ? tr(`${check.models.length} models found.`, `已获取 ${check.models.length} 个模型。`)
+            : tr("No models listed; a model ID can still be entered manually.", "未返回模型，仍可手动填写模型 ID。"));
+      if (active(node) && (rendered !== check || pending !== check?.pending)) {
+        rendered = check; pending = check?.pending; changed(check);
+      }
+    };
+    node.updateCheck();
+    queueMicrotask(() => { if (active(node)) node.updateCheck(); });
+    return node;
+  };
   const danger = (title, detail, action = "Continue") => confirmDialog(title, detail, action, { danger: true });
   // Settings overlays a still-usable drawer; each surface owns its attached body independently.
   const active = (body) => body.isConnected
@@ -1136,7 +1212,6 @@
         data = await request("connections");
         if (active(body)) draw();
       };
-      const lists = new Map();                    // connection -> the models its service lists, once asked
       const draw = () => {
         const current = data.items.find((p) => p.id === data.active);
         if (modelsView.open === undefined) {
@@ -1254,10 +1329,13 @@
           if (!where) setTimeout(() => box.isConnected && box.focus());
           return r;
         };
-        rows.push(keyRow());
+        let editingKey = false;
+        const keyCard = keyRow();
+        keyCard.addEventListener("input", () => { editingKey = true; checkCard.updateCheck(); });
+        rows.push(keyCard);
         // the model, from what the service lists; any other ID can still be typed
         const currentModel = p.config.model || "";
-        const listed = lists.get(p.id);
+        let listed = connectionChecks.get(p.id)?.models;
         const picker = select([], "");
         picker.setAttribute("aria-label", tr("Model", "模型"));
         const fillPicker = () => {
@@ -1297,23 +1375,29 @@
           if (custom.value.trim() === currentModel) return;
           await choose(custom.value.trim() || null);
         }));
-        const modelDetail = modelsView.pendingDefault === p.id && !listed
-          ? tr("Choose a model to start using this connection.", "选择一个模型后即可开始使用这个连接。")
-          : !p.credential?.ready ? tr("The list appears once the key works.", "密钥可用后会列出可选模型。")
-          : listed === undefined ? tr("Loading the models this service offers…", "正在读取这个服务提供的模型…")
-            : listed === null ? tr("This service did not list its models; choose Other model to type one.",
-              "这个服务没有返回模型列表，可选“其他模型…”手动填写。") : tr("Pick one, or choose Other model to type one.",
-              "选择一个，或选“其他模型…”手动填写。");
-        rows.push(sub(tr("Model", "模型"), modelDetail, picker, custom));
-        if (p.credential?.ready && listed === undefined) {
-          lists.set(p.id, undefined);
-          post("connection-models", { id: p.id }).then((got) => got.models, () => null).then(guard(async (models) => {
-            lists.set(p.id, models && models.length ? models : null);
-            // waiting to be the default with no model yet: the first it lists, which the person can change here
-            if (models?.length && modelsView.pendingDefault === p.id && !p.config.model) await choose(models[0]);
-            else if (active(body) && modelsView.open === p.id) draw();
-          }));
-        }
+        const modelCard = sub(tr("Model", "模型"), "", picker, custom);
+        const modelDetail = el("span");
+        modelCard.querySelector(".what").append(modelDetail);
+        rows.push(modelCard);
+        const updateModels = (check) => {
+          listed = check?.models;
+          const selected = picker.value;
+          fillPicker();
+          if ([...picker.options].some((o) => o.value === selected)) picker.value = selected;
+          const detail = modelsView.pendingDefault === p.id && !listed?.length
+            ? tr("Choose a model to start using this connection.", "选择一个模型后即可开始使用这个连接。")
+            : check?.pending ? tr("Loading the models this service offers…", "正在读取这个服务提供的模型…")
+              : !listed?.length ? tr("Choose Other model to type a model ID.", "可选“其他模型…”手动填写模型 ID。")
+                : tr("Pick one, or choose Other model to type one.", "选择一个，或选“其他模型…”手动填写。");
+          modelDetail.textContent = detail;
+          if (listed?.length && modelsView.pendingDefault === p.id && !p.config.model && selected !== "\u0000other") {
+            guard(() => choose(listed[0]))();
+          }
+        };
+        const checkCard = connectionCheckCard(p.id, sid, () => !editingKey, updateModels);
+        checkCard.classList.add("conn-sub");
+        rows.push(checkCard);
+        if (p.credential?.ready && !connectionChecks.has(p.id)) checkConnection(p.id, sid);
         // effort in three steps, with the model's own default first
         const efforts = [["", tr("Default", "默认")], ["low", tr("Low", "低")], ["medium", tr("Medium", "中")],
           ["high", tr("High", "高")]];
@@ -1728,7 +1812,7 @@
       if (profile?.credential?.saved) connection.push(card(tr("Remove saved key", "移除已保存的密钥"), tr(
         "Applied when saving. Shared key variables affect other connections too; environment variables stay unchanged.",
         "保存时生效。不会删除环境变量；使用同一密钥变量的其他连接也会受影响。"),
-      toggle(false, (on) => { removeKey = on; }, tr("Remove saved key", "移除已保存的密钥"))));
+      toggle(false, (on) => { removeKey = on; forgetChoices(); }, tr("Remove saved key", "移除已保存的密钥"))));
       const budgets = [
         entry("context_window", tr("Context window", "上下文窗口"), tr(
           "Optional token limit for context accounting. Empty uses the model catalog.",
@@ -1785,7 +1869,7 @@
       modelOptions.append(addOverride);
       for (const [id, config] of Object.entries(values.model_options || {})) addModel(id, config);
       const connectionState = () => JSON.stringify([provider.value, authentication.value, fields.api_base.value,
-        fields.api_key_env.value, fields.gateway.value, key.value]);
+        fields.api_key_env.value, fields.gateway.value, key.value, removeKey]);
       let savedConnection = connectionState(), saving = false;
       const choices = select([["", tr("Choose a model…", "选择模型…")]], "", (picked) => {
         if (picked) fields.model.value = picked;
@@ -1794,7 +1878,9 @@
       const available = card(tr("Available models", "可用模型"),
         tr("From this saved connection. You can also type a custom ID below.", "来自当前编辑的已保存连接，也可以在下方填写自定义 ID。"),
         choices);
-      const forgetChoices = () => available.remove();
+      const checkCard = profile?.id ? connectionCheckCard(profile.id, view.session,
+        () => !saving && connectionState() === savedConnection) : null;
+      const forgetChoices = () => { available.remove(); checkCard?.updateCheck(); };
       for (const node of [provider, authentication, fields.api_base, fields.api_key_env, fields.gateway, key]) {
         node.addEventListener("input", forgetChoices);
         node.addEventListener("change", forgetChoices);
@@ -1809,8 +1895,9 @@
           toast(tr("Save this connection before loading models.", "请先保存连接，再加载模型列表。"));
           return;
         }
-        const got = profile ? await post("connection-models", { id: profile.id }) : await api(withCwd("/api/models"));
+        const got = profile ? await checkConnection(profile.id, view.session) : await api(withCwd("/api/models"));
         if (!active(body) || saving || connectionState() !== connection) return;
+        if (got.error) throw got.error;
         choices.replaceChildren();
         for (const [id, label] of [["", tr("Choose a model…", "选择模型…")],
           ...got.models.map((id) => [id, id])]) {
@@ -1916,7 +2003,8 @@
       authentication.addEventListener("change", showKey);
       showKey();
       if (modelOnly) {
-        body.replaceChildren(...identity, model, effort, keyCard, ...forNew, signInHint,
+        body.replaceChildren(...identity, ...(checkCard ? [checkCard] : []), model, effort, keyCard,
+          ...forNew, signInHint,
           disclosure(tr("Endpoint and authentication", "接口与认证"), ...connection, ...requestFields),
           disclosure(tr("Limits and per-model overrides", "限制与单模型覆盖"), ...budgets, modelOptions),
           actions("", ...(options.footer || []), save));
