@@ -22,22 +22,6 @@
 > 🧭 **Freehand 属于 AgentOpt 系列**，覆盖智能体系统的各个部分：[SkillLens](https://microsoft.github.io/SkillLens/) · [SkillOpt](https://microsoft.github.io/SkillOpt/) · [Resource2Skill](https://microsoft.github.io/Resource2Skill/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**。详见 [AgentOpt 系列主页](https://microsoft.github.io/SkillOpt/agentopt/)。
 <!-- agentopt-series-line:end -->
 
-<p align="center">
-  <a href="https://huggingface.co/papers/2612.02442">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hf-daily-1-dark.svg">
-      <img src="docs/assets/hf-daily-1-light.svg" alt="Hugging Face Daily Papers: #1 Paper of the Day" width="212" height="64">
-    </picture>
-  </a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://huggingface.co/papers/trending">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hf-trending-2-dark.svg">
-      <img src="docs/assets/hf-trending-2-light.svg" alt="Hugging Face: #2 Trending Paper" width="205" height="64">
-    </picture>
-  </a>
-</p>
-
 **一个把决定权交给模型的智能体运行框架（agent harness）。**
 
 Freehand 只给前沿模型三样东西：一段约 200 词的运行环境说明、一个 `bash` 工具，并让它自己管理上下文。我们在

@@ -22,22 +22,6 @@
 > 🧭 **Freehand는 AgentOpt 시리즈의 일부입니다**. 이 시리즈는 에이전트 시스템의 각 부분을 다룹니다: [SkillLens](https://microsoft.github.io/SkillLens/) · [SkillOpt](https://microsoft.github.io/SkillOpt/) · [Resource2Skill](https://microsoft.github.io/Resource2Skill/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**. 자세한 내용은 [AgentOpt 시리즈 페이지](https://microsoft.github.io/SkillOpt/agentopt/)를 참고하세요.
 <!-- agentopt-series-line:end -->
 
-<p align="center">
-  <a href="https://huggingface.co/papers/2612.02442">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hf-daily-1-dark.svg">
-      <img src="docs/assets/hf-daily-1-light.svg" alt="Hugging Face Daily Papers: #1 Paper of the Day" width="212" height="64">
-    </picture>
-  </a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://huggingface.co/papers/trending">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hf-trending-2-dark.svg">
-      <img src="docs/assets/hf-trending-2-light.svg" alt="Hugging Face: #2 Trending Paper" width="205" height="64">
-    </picture>
-  </a>
-</p>
-
 **결정을 모델에게 맡기는 에이전트 하네스입니다.**
 
 Freehand는 프런티어 모델에게 약 200단어 분량의 실행 환경 설명과 `bash` 도구 하나를 제공하고, 자신의 컨텍스트를 직접
