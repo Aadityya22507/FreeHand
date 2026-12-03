@@ -79,6 +79,44 @@ def test_loop_runs_bash_then_finishes_and_carries_reasoning(tmp_path):
     assert m["cost_usd"] == pytest.approx(2 * ((100 * 1e-5 + 900 * 1e-6) + 50 * 5e-5) + 1e-5, rel=0.05)
 
 
+def test_max_turns_limits_each_headless_run_after_resume(tmp_path):
+    srv = FakeResponses([[call("bash", k, command="true")] for k in range(1, 5)] + [[say("done")]])
+    try:
+        h = make_session(tmp_path, srv.url, max_turns=2)
+        mod = load_runtime(h)
+        for total in (2, 4):
+            assert mod.Agent(h).run() == 0
+            m = meta(h)
+            assert m["status"] == "stopped_max_turns"
+            assert m["finish_summary"] == "max_turns=2 reached"
+            assert m["turn"] == m["model_calls"] == m["bash_calls"] == total
+            assert len(srv.requests) == total
+        assert mod.Agent(h).run() == 0
+    finally:
+        srv.close()
+    m = meta(h)
+    assert m["status"] == "done" and m["finish_summary"] == "done"
+    assert m["turn"] == m["model_calls"] == len(srv.requests) == 5
+    assert any("[harness] turn 5" in text for text in developer_texts(transcript(h)))
+    assert (h / "log" / "outputs" / "t004_c1.txt").exists()
+
+
+def test_max_turns_resets_for_each_submission_without_restarting(tmp_path):
+    srv = FakeResponses([[call("bash", k, command="true")] for k in range(1, 5)] + [[say("done")]])
+    try:
+        h = make_session(tmp_path, srv.url, max_turns=2)
+        agent = load_runtime(h).Agent(h)
+        agent.start()
+        for total in (2, 4):
+            assert agent.submit("keep going") == ("stopped_max_turns", "max_turns=2 reached")
+            assert meta(h)["turn"] == meta(h)["model_calls"] == len(srv.requests) == total
+        assert agent.submit("finish") == ("replied", "done")
+    finally:
+        srv.close()
+    assert meta(h)["turn"] == meta(h)["model_calls"] == len(srv.requests) == 5
+    assert meta(h)["status"] == "idle"
+
+
 # ---- Freehand changes ----------------------------------------------------------------------------------------------- #
 def test_prompt_names_the_real_transcript_path(tmp_path):
     srv = FakeResponses([[say("ok")]])

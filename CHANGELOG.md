@@ -10,8 +10,8 @@ All notable changes to Freehand are recorded here. The format follows
 - Linux x86_64 RPM desktop packages for installation with dnf on Fedora, built and published alongside AppImage and deb.
 
 ### Fixed
-- After a desktop update, a busy older background service is replaced automatically once idle, preserving drafts
-  and the selected conversation instead of silently continuing to run the old build (#45).
+- `max_turns` applies per run or user message instead of across the whole session, so long-running headless sessions
+  can keep resuming without exhausting a lifetime limit. Session turn numbers and usage totals stay cumulative (#37).
 - The macOS desktop app uses the system CA file by default, so OpenRouter model lists and ChatGPT sign-in no longer
   require a Homebrew certificate file (#69).
 - The READMEs list the deb and rpm Linux installers next to the AppImage, matching what releases publish.
@@ -19,6 +19,9 @@ All notable changes to Freehand are recorded here. The format follows
   before stopping the local service. Unsigned Mac previews offer the matching official installer instead.
 - Desktop publishing joins all native builds into one verified release draft with both Mac architectures in the update
   manifest, Linux AppImage/deb/RPM entries and desktop checksums, without overwriting existing releases.
+
+- After a desktop update, a busy older background service is replaced automatically once idle, preserving drafts
+  and the selected conversation instead of silently continuing to run the old build (#45).
 
 ### Documentation
 - Credit pi-mono (MIT, Earendil Inc.) for the context compaction that `src/freehand/runtime/compaction.py` adapts from
