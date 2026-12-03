@@ -1,9 +1,12 @@
 """The desktop app's background server: reused while it runs, replaced when idle and out of date, ended when idle."""
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import time
+
+import pytest
 
 from freehand import daemon
 
@@ -15,7 +18,19 @@ def stop(state):
         pass
 
 
-def test_a_background_server_is_started_reused_and_replaced_by_a_newer_build(tmp_path, monkeypatch):
+@pytest.mark.parametrize("truncated_shutdown", [False, True])
+def test_a_background_server_is_started_reused_and_replaced_by_a_newer_build(
+    tmp_path, monkeypatch, truncated_shutdown
+):
+    original_call = daemon._call
+
+    def call(state, path, *args, **kwargs):
+        result = original_call(state, path, *args, **kwargs)
+        if path == "/api/shutdown" and truncated_shutdown:
+            raise http.client.IncompleteRead(b"", 12)
+        return result
+
+    monkeypatch.setattr(daemon, "_call", call)
     monkeypatch.setenv("FREEHAND_WEB_BUILD", "build-a")
     first = daemon.ensure(tmp_path)
     state = daemon.read_state()
@@ -50,3 +65,11 @@ def test_an_idle_background_server_ends_and_says_so(tmp_path, monkeypatch):
         time.sleep(0.2)
     assert daemon.read_state() is None and daemon.ping(state) is None
     assert json.loads(json.dumps(state))["pid"]
+
+
+def test_ping_treats_an_incomplete_response_as_unavailable(monkeypatch):
+    def incomplete(*args, **kwargs):
+        raise http.client.IncompleteRead(b"", 12)
+
+    monkeypatch.setattr(daemon, "_call", incomplete)
+    assert daemon.ping({}) is None
