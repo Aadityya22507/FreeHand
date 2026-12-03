@@ -146,7 +146,7 @@ SOFTWARE.
 
 ## 6. pi-mono (`@earendil-works/pi-coding-agent`, `@earendil-works/pi-ai`)
 
-- **Used in:** `src/freehand/runtime/compaction.py`
+- **Used in:** `src/freehand/runtime/compaction.py` (optional automatic context compaction, off by default)
 - **Source:** https://github.com/badlogic/pi-mono — `packages/coding-agent/src/core/compaction/compaction.ts`,
   `packages/coding-agent/src/core/compaction/utils.ts`, `packages/coding-agent/src/core/messages.ts` and
   `packages/ai/src/utils/overflow.ts`
