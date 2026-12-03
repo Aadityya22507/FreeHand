@@ -18,6 +18,8 @@ from fakes import FakeResponses, call, say, send_json, send_sse, stream_events
 from freehand import server, session
 from freehand.runtime.agent import Agent
 
+pytestmark = pytest.mark.browser
+
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5E"
                        "rkJggg==")
 _type, _press = e2e._type, e2e._press

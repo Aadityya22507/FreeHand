@@ -11,6 +11,10 @@ All notable changes to Freehand are recorded here. The format follows
   README remains the reference.
 - PyPI package `freehand-ai` installation instructions and badge in the READMEs.
 
+### Changed
+- CI separates cross-platform core tests from sharded browser tests, gives documentation-only changes a quick path,
+  reports one required result, and avoids rerunning the full suite during desktop packaging.
+
 ### Fixed
 - Web settings now apply notification preference updates as soon as saving completes, even if Settings is closed before
   the request finishes.

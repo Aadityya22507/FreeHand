@@ -9,14 +9,22 @@ different commit on `main`.
 
 The shared checks include:
 
-- macOS and Linux on Python 3.10 and 3.14: Python lint, JavaScript syntax, offline tests and a Linux wheel build;
-- browser tests on Linux with Chrome required (missing Chrome fails rather than silently skipping the suite);
+- one quick gate for Python lint, JavaScript/workflow syntax, CI contracts, documentation assets and package builds;
+- non-browser tests on macOS and Linux, each on Python 3.10 and 3.14;
+- real-browser tests on both macOS and Linux, on Python 3.10, in three deterministic shards per OS;
+  Chrome is required, so a missing browser fails rather than silently skipping the suite;
 - standard-library runtime imports on Python 3.9;
 - installation through `install.sh` on Linux;
 - a clean desktop `npm ci`, `npm audit --audit-level=moderate` including build dependencies, and
-  `npm run test:build-deps` to exercise the patched build libraries.
+  `npm run test:build-deps` to exercise the patched build libraries;
+- a final result that rejects failed, cancelled, missing or unexpectedly skipped checks.
 
-Desktop packaging also runs tests on each native build runner and repeats the dependency audit before building.
+Release callers always run the full shared checks, even for documentation-only release commits. The light path and
+cancellation of superseded ordinary CI runs do not bypass or cancel a release caller's checks. See [CI](ci.md).
+
+Desktop packaging does not repeat the entire source test suite after the shared checks succeed. Each native build
+runner still installs and audits its own dependencies, exercises the build libraries, builds the self-contained CLI,
+and runs that **built executable** with `--version` in an isolated home before creating the installers.
 These checks use fake model providers; they do not need model API credentials. Real-provider compatibility checks
 are a separate, optional nightly workflow and are not release gates.
 

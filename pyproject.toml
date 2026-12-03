@@ -49,3 +49,4 @@ freehand = ["prompt.md", "model-icons.json", "model-icons.LICENSE", "runtime/*.s
 [tool.pytest.ini_options]
 pythonpath = ["src", "tests"]
 testpaths = ["tests"]
+markers = ["browser: requires a real Chrome/Chromium process"]

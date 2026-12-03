@@ -6,6 +6,8 @@ import pytest
 
 import test_web_e2e as e2e
 
+pytestmark = pytest.mark.browser
+
 NOTICE = (Path(__file__).parent.parent / "desktop" / "notice.html").resolve()
 BRIDGE = """window.__calls = [];
 window.freehandNotice = {

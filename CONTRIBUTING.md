@@ -34,7 +34,11 @@ uv run pyflakes src tests
 uv run pytest -q
 ```
 
-Both checks must pass. In addition:
+Both checks must pass. For faster local feedback, run `uv run pytest -q --suite=core`; real-browser tests run with
+`uv run pytest -q --suite=browser --require-browser`. The default command still runs everything. See
+[CI checks and troubleshooting](docs/ci.md) for partitions, failure artifacts and the required PR check.
+
+Both suites must pass before merging code changes. In addition:
 
 - Add or update a test for any change in behaviour. Tests run offline against the scripted fake model APIs in
   `tests/`.
