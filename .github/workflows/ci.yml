@@ -109,12 +109,17 @@ jobs:
           chrome-version: stable
           install-dependencies: true
       - run: uv sync --locked --extra dev --python 3.10
+      - name: Preserve the macOS Chrome application bundle
+        env:
+          CHROME_BINARY: ${{ steps.chrome.outputs.chrome-path }}
+        run: uv run --no-sync python .github/scripts/ci.py chrome
+      - name: Verify browser startup and communication
+        run: uv run --no-sync pytest -q tests/test_browser_driver.py -k browser_connects --require-browser
       - name: Install MathML font on Linux
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-lmodern
       - name: Browser interactions and journeys
         env:
-          FREEHAND_CHROME: ${{ steps.chrome.outputs.chrome-path }}
           FREEHAND_UI_ARTIFACTS: test-results/failures
           FREEHAND_UI_SCREENSHOTS: test-results/screenshots
         run: >-

@@ -64,21 +64,21 @@ class CDPPage:
         try:
             ws_url = self._wait_ws_url()
             self.ws = wsclient.WebSocket(ws_url, {}, timeout=45.0)
+            self.seq = 0
+            self.actions = []
+            self.exceptions: list[str] = []
+            self.console_errors: list[str] = []
+            self.call("Runtime.enable")
+            self.call("Page.enable")
+            self.call("Log.enable")
+            # CI macOS runners default to Reduce Motion; opt into normal motion unless a test emulates otherwise.
+            self.call("Emulation.setEmulatedMedia", {
+                "features": [{"name": "prefers-reduced-motion", "value": "no-preference"}],
+            })
+            self.live.add(self)
         except Exception:
             self.close()
             raise
-        self.seq = 0
-        self.actions = []
-        self.exceptions: list[str] = []
-        self.console_errors: list[str] = []
-        self.call("Runtime.enable")
-        self.call("Page.enable")
-        self.call("Log.enable")
-        # CI macOS runners default to Reduce Motion; opt into normal motion unless a test emulates otherwise.
-        self.call("Emulation.setEmulatedMedia", {
-            "features": [{"name": "prefers-reduced-motion", "value": "no-preference"}],
-        })
-        self.live.add(self)
 
     def _wait_ws_url(self) -> str:
         # Chrome writes DevToolsActivePort inside user-data-dir once listening.

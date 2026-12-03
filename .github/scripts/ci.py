@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import subprocess
 import sys
 
@@ -60,7 +61,28 @@ def changed_files(base):
     return [os.fsdecode(path) for path in output.split(b'\0') if path]
 
 
+def prepare_chrome(binary, platform, temporary):
+    binary = Path(binary).resolve(strict=True)
+    if platform != 'macOS':
+        return binary
+    if binary.parent.name != 'MacOS' or binary.parent.parent.name != 'Contents':
+        raise ValueError('Chrome must be inside Contents/MacOS on macOS')
+    bundle = binary.parents[2]
+    if bundle.suffix == '.app':
+        return binary
+    # setup-chrome flattens the bundle; Chrome's renderer requires a real .app parent on macOS.
+    target = Path(temporary) / 'Chrome for Testing.app'
+    shutil.copytree(bundle, target, symlinks=True)
+    return target / binary.relative_to(bundle)
+
+
 def main():
+    if sys.argv[1:] == ['chrome']:
+        binary = prepare_chrome(os.environ['CHROME_BINARY'], os.environ['RUNNER_OS'], os.environ['RUNNER_TEMP'])
+        with open(os.environ['GITHUB_ENV'], 'a') as output:
+            output.write(f'FREEHAND_CHROME={binary}\n')
+        print(f'Test browser: {binary}')
+        return 0
     if sys.argv[1:] == ['scope']:
         event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
         full = full_checks(os.environ['GITHUB_EVENT_NAME'], os.environ['GITHUB_REF'], os.environ['GITHUB_WORKFLOW'],
@@ -83,7 +105,7 @@ def main():
             with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as output:
                 output.write(summary)
         return int(bool(errors))
-    raise SystemExit('Usage: ci.py scope|result')
+    raise SystemExit('Usage: ci.py scope|result|chrome')
 
 
 if __name__ == '__main__':

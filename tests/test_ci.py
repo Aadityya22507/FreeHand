@@ -247,3 +247,60 @@ def test_result_entrypoint_sets_exit_status_and_writes_the_job_summary(tmp_path,
     assert result.returncode == int(failed), result.stderr
     assert '| browser | ' + ('failure' if failed else 'success') + ' |' in summary.read_text()
     assert 'All required checks passed.' in result.stdout if not failed else 'browser: failure' in result.stdout
+
+
+def chrome_bundle(tmp_path, name='arm64'):
+    bundle = tmp_path / name
+    binary = bundle / 'Contents/MacOS/Google Chrome for Testing'
+    binary.parent.mkdir(parents=True)
+    binary.write_text('fake executable')
+    binary.chmod(0o755)
+    resources = bundle / 'Contents/Resources'
+    resources.mkdir()
+    (resources / 'version').write_text('test version')
+    (resources / 'current').symlink_to('version')
+    return binary
+
+
+def test_prepare_chrome_restores_app_bundle_and_preserves_resources_and_source(tmp_path):
+    binary = chrome_bundle(tmp_path)
+    prepared = ci.prepare_chrome(binary, 'macOS', tmp_path / 'runner')
+    assert prepared.parents[2].name == 'Chrome for Testing.app'
+    assert prepared.read_text() == binary.read_text() == 'fake executable'
+    assert os.access(prepared, os.X_OK)
+    resource = prepared.parents[1] / 'Resources/current'
+    assert resource.is_symlink() and resource.read_text() == 'test version'
+
+
+@pytest.mark.parametrize('platform,bundle', [('Linux', 'chrome-linux'), ('macOS', 'Chrome.app')])
+def test_prepare_chrome_leaves_native_paths_unchanged(tmp_path, platform, bundle):
+    binary = chrome_bundle(tmp_path, bundle)
+    temporary = tmp_path / 'runner'
+    assert ci.prepare_chrome(binary, platform, temporary) == binary
+    assert not temporary.exists()
+
+
+def test_prepare_chrome_rejects_missing_or_malformed_macos_bundles(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        ci.prepare_chrome(tmp_path / 'missing', 'macOS', tmp_path / 'runner')
+    executable = tmp_path / 'chrome'
+    executable.touch()
+    with pytest.raises(ValueError, match='Contents/MacOS'):
+        ci.prepare_chrome(executable, 'macOS', tmp_path / 'runner')
+
+
+def test_chrome_entrypoint_exports_prepared_path_before_browser_health_check(tmp_path, monkeypatch):
+    binary = chrome_bundle(tmp_path)
+    output = tmp_path / 'env'
+    monkeypatch.setenv('CHROME_BINARY', str(binary))
+    monkeypatch.setenv('RUNNER_OS', 'macOS')
+    monkeypatch.setenv('RUNNER_TEMP', str(tmp_path / 'runner'))
+    monkeypatch.setenv('GITHUB_ENV', str(output))
+    result = subprocess.run([sys.executable, str(ROOT / '.github/scripts/ci.py'), 'chrome'],
+                            capture_output=True, text=True, timeout=10)
+    assert result.returncode == 0, result.stderr
+    prepared = tmp_path / 'runner/Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'
+    assert output.read_text() == f'FREEHAND_CHROME={prepared}\n'
+    workflow = (ROOT / '.github/workflows/ci.yml').read_text()
+    assert workflow.index('ci.py chrome') < workflow.index('-k browser_connects') < workflow.index('--suite=browser')
+    assert 'FREEHAND_CHROME: ${{ steps.chrome.outputs.chrome-path }}' not in workflow

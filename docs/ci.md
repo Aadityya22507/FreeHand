@@ -63,6 +63,10 @@ reproduce a CI failure; no parallel-test plugin is needed.
 
 ## Reading a red check
 
+Browser jobs first restore Chrome's `.app` bundle on macOS and check that its renderer responds. An invalid browser
+installation fails immediately at that step, rather than timing out once per test. Startup failures also close the
+browser and its temporary profile. `--version` alone is not enough: Chrome can print its version while unable to render.
+
 Start with the **CI result** job summary, then open the failed job's test output and artifacts. Do not infer the cause
 from a red badge alone:
 
