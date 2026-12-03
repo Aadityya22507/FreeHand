@@ -17,6 +17,9 @@ All notable changes to Freehand are recorded here. The format follows
   reports one required result, and avoids rerunning the full suite during desktop packaging.
 
 ### Fixed
+- Office attachments (`.docx`, `.xlsx`, `.pptx`) are no longer mistaken for text files; the desktop app sends their
+  local file references. Failed or unsupported attachments stay visible and must be removed or reattached before
+  sending.
 - macOS CI preserves Chrome's application bundle and verifies renderer startup before running browser tests.
 - CI routes imported and renamed browser fixtures to jobs with Chrome and math fonts, and diagnoses stalled tests.
 - Terminal `/theme auto` follows appearance notifications where supported, and running it again rechecks the background.
