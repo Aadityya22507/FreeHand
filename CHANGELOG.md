@@ -17,6 +17,8 @@ All notable changes to Freehand are recorded here. The format follows
   explicitly selected tiers are forwarded unchanged, while an unset tier leaves requests unchanged (#32).
 
 ### Fixed
+- OpenAI-compatible Chat and Responses HTTP requests identify themselves as `freehand/<version>` instead of
+  Python urllib, avoiding User-Agent-based rejections by gateways such as Cloudflare (#85).
 - Web and desktop branch pickers show every local branch in a scrollable, searchable list, including older branches
   such as `main`, for both switching branches and choosing a new worktree base.
 - Terminal image attachments in WSL accept Windows drive and UNC paths from drag-and-drop or pasted text,

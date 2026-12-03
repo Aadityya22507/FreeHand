@@ -613,6 +613,8 @@ def _hook_httpx_sockets(client: Any, tracker: _SocketTracker) -> None:
 def _post(agent: Any, url: str, headers: dict[str, str], body: dict[str, Any], read_stream: Any) -> dict[str, Any]:
     """POST a JSON body; read a stream when one was asked for (the ChatGPT route sends no Content-Type), else JSON."""
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST", headers=headers)
+    if not req.has_header("User-agent"):
+        req.add_header("User-Agent", agent.user_agent)
     try:
         with _SocketTracker(agent) as tracker:
             with _abortable_opener(tracker).open(req, timeout=response_timeout(agent)) as resp:
