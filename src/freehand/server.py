@@ -410,6 +410,7 @@ class Hub:
                 "cwd": str(cwd) if cwd else None, "no_project": no_project,
                 "home": str(Path.home()), "sessions": rows,
                 "model": fresh.get("model"), "reasoning_effort": fresh.get("reasoning_effort"),
+                "models_scope": ui.models_scope(fresh),
                 "projects": projects, "projects_total": total, "pinned": pinned,
                 "trust": session.trust(cwd) if cwd else None, "project": session.project_key(cwd) if cwd else None,
                 "efforts": list(ui.EFFORTS),
@@ -793,7 +794,8 @@ class Handler(BaseHTTPRequestHandler):
         elif parts == ["api", "models"]:              # before there is a session: what one started here could use
             cfg = session.new_config(hub.location(query) or hub.cwd, interactive=True)
             try:
-                self.json({"models": ui.models_now(cfg), "current": cfg.get("model")})
+                self.json({"models": ui.models_now(cfg), "current": cfg.get("model"),
+                           "models_scope": ui.models_scope(cfg)})
             except Exception as exc:  # noqa: BLE001  (no key, no network, a service without a model list)
                 why = str(exc) if isinstance(exc, LookupError) else f"Could not list models: {exc}"
                 raise ApiError(502, why) from None
@@ -906,7 +908,9 @@ class Handler(BaseHTTPRequestHandler):
         elif len(parts) == 4 and parts[:2] == ["api", "sessions"] and parts[3] == "models":
             c = hub.controller(parts[2])
             try:
-                self.json({"models": ui.models_now(c.agent.cfg), "current": c.agent.cfg.get("model")})
+                cfg = c.agent.cfg.copy()
+                self.json({"models": ui.models_now(cfg), "current": cfg.get("model"),
+                           "models_scope": ui.models_scope(cfg)})
             except Exception as exc:  # noqa: BLE001  (no key, no network, a service without a model list)
                 why = str(exc) if isinstance(exc, LookupError) else f"Could not list models: {exc}"
                 raise ApiError(502, why) from None

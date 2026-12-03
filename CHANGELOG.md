@@ -14,6 +14,8 @@ All notable changes to Freehand are recorded here. The format follows
   unreadable or unsupported files become text notes without rewriting the transcript. Image recovery also handles 422.
 - `max_turns` applies per run or user message instead of across the whole session, so long-running headless sessions
   can keep resuming without exhausting a lifetime limit. Session turn numbers and usage totals stay cumulative (#37).
+- Web and desktop model pickers filter recent and favorite models by the conversation's connection. Switching
+  connections clears stale model lists and unsent model picks without changing existing conversations' endpoints.
 - The macOS desktop app uses the system CA file by default, so OpenRouter model lists and ChatGPT sign-in no longer
   require a Homebrew certificate file (#69).
 - The READMEs list the deb and rpm Linux installers next to the AppImage, matching what releases publish.

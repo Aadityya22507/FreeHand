@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import difflib
+import hashlib
 import json
 import math
 import os
@@ -2836,6 +2837,12 @@ def models_key(cfg: dict[str, Any]) -> tuple[str, ...]:
                 json.dumps(gw, sort_keys=True))
     return (str(cfg.get("provider") or "openai-responses"), str(cfg.get("api_base") or ""),
             str(cfg.get("api_key_env") or ""), str(cfg.get("auth") or "auto"))
+
+
+def models_scope(cfg: dict[str, Any]) -> str:
+    """An opaque picker identity: connection edits invalidate lists without exposing connection details."""
+    identity = (cfg.get("connection_id") or "current", models_key(cfg))
+    return hashlib.sha256(json.dumps(identity).encode("utf-8")).hexdigest()
 
 
 def list_models(cfg: dict[str, Any]) -> list[str]:
