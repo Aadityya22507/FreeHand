@@ -17,6 +17,8 @@ All notable changes to Freehand are recorded here. The format follows
   explicitly selected tiers are forwarded unchanged, while an unset tier leaves requests unchanged (#32).
 
 ### Fixed
+- Chat Completions normalizes malformed and alternate image blocks on send without rewriting the transcript;
+  unusable images become text notes, and explicit 422 content-schema rejections can restore a pending edit (#70).
 - OpenAI-compatible Chat and Responses HTTP requests identify themselves as `freehand/<version>` instead of
   Python urllib, avoiding User-Agent-based rejections by gateways such as Cloudflare (#85).
 - Undo and file restores check the full restore plan before touching files, refusing to remove or overwrite nested
