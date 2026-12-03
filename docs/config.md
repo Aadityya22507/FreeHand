@@ -295,6 +295,10 @@ created. Its keys, with one line each, are under `_doc` in `DEFAULT_CONFIG`
 `pricing_per_token`, `context_window`, `tool_output_max_chars` and `writable_roots`. Edit it between runs to change
 one session only.
 
+`max_turns` limits agent loop iterations per run or user message, not across the whole session. Headless sessions
+(default `1000`) get a fresh budget on each resume; interactive sessions default to `null` (no cap). Session turn
+numbers and usage totals remain cumulative. `max_cost_usd` still limits the total cost of the session.
+
 ## Environment variables
 
 | Variable | Meaning |

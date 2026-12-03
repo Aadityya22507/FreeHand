@@ -10,6 +10,8 @@ All notable changes to Freehand are recorded here. The format follows
 - Linux x86_64 RPM desktop packages for installation with dnf on Fedora, built and published alongside AppImage and deb.
 
 ### Fixed
+- `max_turns` applies per run or user message instead of across the whole session, so long-running headless sessions
+  can keep resuming without exhausting a lifetime limit. Session turn numbers and usage totals stay cumulative (#37).
 - The macOS desktop app uses the system CA file by default, so OpenRouter model lists and ChatGPT sign-in no longer
   require a Homebrew certificate file (#69).
 - The READMEs list the deb and rpm Linux installers next to the AppImage, matching what releases publish.
