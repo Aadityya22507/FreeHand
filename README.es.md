@@ -22,6 +22,22 @@
 > 🧭 **Freehand forma parte de la serie AgentOpt**, que cubre cada parte de un sistema de agentes: [SkillLens](https://microsoft.github.io/SkillLens/) · [SkillOpt](https://microsoft.github.io/SkillOpt/) · [Resource2Skill](https://microsoft.github.io/Resource2Skill/) · [EnvOpt](https://microsoft.github.io/EnvOpt/) · [EvalOpt](https://microsoft.github.io/EvalOpt/) · **Freehand**. Consulta la [página de la serie AgentOpt](https://microsoft.github.io/SkillOpt/agentopt/).
 <!-- agentopt-series-line:end -->
 
+<p align="center">
+  <a href="https://huggingface.co/papers/2612.02442">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hf-daily-1-dark.svg">
+      <img src="docs/assets/hf-daily-1-light.svg" alt="Hugging Face Daily Papers: #1 Paper of the Day" width="212" height="64">
+    </picture>
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://huggingface.co/papers/trending">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hf-trending-2-dark.svg">
+      <img src="docs/assets/hf-trending-2-light.svg" alt="Hugging Face: #2 Trending Paper" width="205" height="64">
+    </picture>
+  </a>
+</p>
+
 **Un arnés de agente (agent harness) que deja las decisiones en manos del modelo.**
 
 Freehand le da a un modelo de vanguardia una descripción de unas 200 palabras de su entorno de ejecución, una sola
@@ -44,6 +60,11 @@ modelo sabe tomarlas bien: con modelos menos potentes, los arneses tradicionales
 <p align="center">
   <img src="docs/assets/readme-header-benchmarks.png" alt="Freehand frente a los arneses oficiales, OpenCode, Pi y DeepSeek Harness, como promedio de cinco benchmarks con GPT-6-astra y Claude Opus 5.5: mejor puntuación media (63.2%), menor costo medio por tarea ($3.23) y menor tiempo medio normalizado por tarea (31.7 minutos).">
 </p>
+
+## Novedades
+
+- **[2026.12]** 🏆 ¡**Freehand** alcanzó el puesto **#1 Paper of the Day** y **#2 Trending Paper** en [Hugging Face Daily Papers](https://huggingface.co/papers/2612.02442)!
+- **[2026.12]** 📄 Publicamos el [artículo de Freehand](https://arxiv.org/abs/2612.02442) y lanzamos `freehand-ai` como código abierto en [PyPI](https://pypi.org/project/freehand-ai/).
 
 ## Instalación
 
