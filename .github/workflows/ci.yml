@@ -176,6 +176,8 @@ jobs:
         working-directory: desktop
       - run: npm run test:build-deps
         working-directory: desktop
+      - run: npm run test:updates
+        working-directory: desktop
 
   result:
     name: CI result

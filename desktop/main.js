@@ -424,40 +424,30 @@ ipcMain.handle("ack-ui-state", (event, changes) => {
   if (!trusted(event)) throw new Error("Untrusted window");
   recovery.ack(recoveryPath(), changes);
 });
-let updateCheck = null;
+let installedUpdates = null;
 async function checkUpdates() {
   if (DEVELOPMENT) return { message: "Updates are available in installed releases, not development builds." };
-  if (updateCheck) return updateCheck;
-  updateCheck = (async () => {
-    try {
-      const { autoUpdater } = require("electron-updater");
-      autoUpdater.logger = null;
-      autoUpdater.autoDownload = false;
-      autoUpdater.autoInstallOnAppQuit = false;
-      autoUpdater.on("error", () => {});
-      const found = await autoUpdater.checkForUpdates();
-      if (!found || found.updateInfo.version === app.getVersion()) return { message: "You're up to date." };
-      const answer = await dialog.showMessageBox(win, { type: "info",
-        message: `Freehand ${found.updateInfo.version} is available`,
-        detail: "Download the signed update? Installation waits until tasks and integrated terminals are finished.",
-        buttons: ["Download", "Later"], cancelId: 1 });
-      if (answer.response !== 0) return { message: "Update postponed." };
-      await autoUpdater.downloadUpdate();
-      const install = await dialog.showMessageBox(win, { type: "info", message: "Update ready",
-        buttons: ["Restart and install", "Later"], cancelId: 1 });
-      if (install.response === 0) {
-        const health = await callService("/api/ping");
-        if (health.busy) return { message: "Finish running tasks and close integrated terminals before installing." };
-        await win?.webContents.executeJavaScript("keepDraft(); saveDrafts(); window.freehandStorage?.flush()");
-        await callService("/api/shutdown", {});
-        autoUpdater.quitAndInstall(false, true);
-      }
-      return { message: "Update downloaded. Check for updates again when you are ready to install." };
-    } catch {
-      return { message: "Update check failed. Check your connection and the configured release feed." };
+  if (!installedUpdates) {
+    const metadata = require("./package.json");
+    let packageType = process.env.APPIMAGE ? "AppImage" : "";
+    if (process.platform === "linux" && !packageType) {
+      try { packageType = fs.readFileSync(path.join(process.resourcesPath, "package-type"), "utf8").trim(); }
+      catch { /* unpacked Linux builds use manual downloads */ }
     }
-  })();
-  try { return await updateCheck; } finally { updateCheck = null; }
+    const { createUpdates, prepareMacInstall } = require("./updates");
+    installedUpdates = createUpdates({ currentVersion: app.getVersion(),
+      channel: metadata.freehandUpdateChannel, macSigned: metadata.freehandMacSigned === true,
+      platform: process.platform, arch: app.runningUnderARM64Translation ? "arm64" : process.arch, packageType,
+      getUpdater: () => require("electron-updater").autoUpdater,
+      showDialog: (options) => dialog.showMessageBox(win, options), openExternal: (url) => shell.openExternal(url),
+      callService, prepareInstall: () => prepareMacInstall(require("electron").autoUpdater),
+      recoverService: () => restartService(false), saveDrafts: async () => {
+        if (!win || win.isDestroyed()) throw new Error("No window to save");
+        await win.webContents.executeJavaScript("keepDraft(); saveDrafts(); window.freehandStorage?.flush()");
+      },
+    });
+  }
+  return installedUpdates();
 }
 ipcMain.handle("check-updates", (event) => {
   if (!trusted(event)) throw new Error("Untrusted window");
