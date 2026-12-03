@@ -212,7 +212,9 @@ def chrome_page(chrome_binary):
         page.close()
 
 
-def test_web_e2e_settings_inline_key_and_a_command_that_runs_without_a_question(tmp_path, isolated_home, chrome_page):
+def test_web_e2e_settings_inline_key_and_a_command_that_runs_without_a_question(
+        tmp_path, isolated_home, chrome_page, monkeypatch):
+    monkeypatch.setattr("freehand.ui._fetch_models", lambda cfg: [])
     srv = FakeResponses([
         [call("bash", 1, command="echo e2e-ok > ran.txt")],
         [say("Here is **bold** and [link https://a.test](https://b.test).")],

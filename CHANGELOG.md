@@ -10,6 +10,8 @@ All notable changes to Freehand are recorded here. The format follows
 - Linux x86_64 RPM desktop packages for installation with dnf on Fedora, built and published alongside AppImage and deb.
 
 ### Fixed
+- Saving a new connection or changing its endpoint or credentials checks its model list in the background,
+  with a short timeout, safe error details and a retryable inline result; failed checks never undo the save (#44).
 - The macOS desktop app uses the system CA file by default, so OpenRouter model lists and ChatGPT sign-in no longer
   require a Homebrew certificate file (#69).
 - The READMEs list the deb and rpm Linux installers next to the AppImage, matching what releases publish.
