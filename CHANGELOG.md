@@ -19,6 +19,8 @@ All notable changes to Freehand are recorded here. The format follows
 ### Fixed
 - macOS CI preserves Chrome's application bundle and verifies renderer startup before running browser tests.
 - CI routes imported and renamed browser fixtures to jobs with Chrome and math fonts, and diagnoses stalled tests.
+- Terminal `/theme auto` follows appearance notifications where supported, and running it again rechecks the background.
+  Theme changes repaint the conversation without losing the input draft or scroll position.
 - Web settings now apply notification preference updates as soon as saving completes, even if Settings is closed before
   the request finishes.
 
