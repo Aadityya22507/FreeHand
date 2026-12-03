@@ -204,11 +204,8 @@ class CDPPage:
 
 
 @pytest.fixture()
-def chrome_page():
-    chrome = _find_chrome()
-    if not chrome:
-        pytest.skip("Chrome/Chromium not installed")
-    page = CDPPage(chrome)
+def chrome_page(chrome_binary):
+    page = CDPPage(chrome_binary)
     try:
         yield page
     finally:

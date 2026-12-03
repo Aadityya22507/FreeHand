@@ -150,14 +150,64 @@ def test_shard_numbers_are_one_based():
     assert conftest.shard('3/3') == (3, 3)
 
 
-def test_browser_factories_outside_the_common_fixture_are_explicitly_marked():
+def test_core_and_browser_jobs_dump_thread_stacks_when_a_test_stalls():
+    workflow = (ROOT / '.github/workflows/ci.yml').read_text()
+    for job, next_job in [('core', 'browser'), ('browser', 'runtime-python39')]:
+        section = workflow.split(f'\n  {job}:', 1)[1].split(f'\n  {next_job}:', 1)[0]
+        assert '-o faulthandler_timeout=120' in section
+
+
+def test_browser_factories_use_the_shared_binary_dependency():
     for path in (ROOT / 'tests').glob('test_*.py'):
         tree = ast.parse(path.read_text())
-        factories = [node for node in ast.walk(tree) if isinstance(node, ast.Call) and (
-            isinstance(node.func, ast.Name) and node.func.id == 'CDPPage' or
-            isinstance(node.func, ast.Attribute) and node.func.attr == 'CDPPage')]
-        if factories and path.name != 'test_web_e2e.py':
-            assert 'pytestmark = pytest.mark.browser' in path.read_text(), path.name
+        for function in (node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)):
+            factories = [node for node in ast.walk(function) if isinstance(node, ast.Call) and (
+                isinstance(node.func, ast.Name) and node.func.id == 'CDPPage' or
+                isinstance(node.func, ast.Attribute) and node.func.attr == 'CDPPage')]
+            if factories:
+                assert 'chrome_binary' in {arg.arg for arg in function.args.args}, (path.name, function.name)
+                assert all(isinstance(call.args[0], ast.Name) and call.args[0].id == 'chrome_binary'
+                           for call in factories), (path.name, function.name)
+
+
+def test_aliased_and_nested_browser_fixtures_are_selected_without_starting_chrome(tmp_path):
+    (tmp_path / 'conftest.py').write_text((ROOT / 'tests/conftest.py').read_text())
+    (tmp_path / 'pytest.ini').write_text('[pytest]\nmarkers = browser: needs Chrome\n')
+    (tmp_path / 'helpers.py').write_text(
+        'import pytest\n'
+        '@pytest.fixture\n'
+        'def exported(chrome_binary):\n'
+        '    raise AssertionError("Collection must not start Chrome")\n')
+    (tmp_path / 'test_aliases.py').write_text(
+        'import pytest\n'
+        'from helpers import exported as renamed\n'
+        '@pytest.fixture\n'
+        'def nested(renamed): return renamed\n'
+        '@pytest.fixture\n'
+        'def page(): return "not a browser"\n'
+        'def test_imported(renamed): pass\n'
+        'def test_nested(nested): pass\n'
+        'def test_core(page): pass\n'
+        '@pytest.mark.browser\n'
+        'def test_explicit(): pass\n')
+    for suite, expected in [('browser', {'test_imported', 'test_nested', 'test_explicit'}),
+                            ('core', {'test_core'})]:
+        result = subprocess.run([sys.executable, '-m', 'pytest', '--collect-only', '-q', f'--suite={suite}'],
+                                cwd=tmp_path, capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0, result.stdout + result.stderr
+        actual = {line.split('::')[1] for line in result.stdout.splitlines() if line.startswith('test_aliases.py::')}
+        assert actual == expected
+
+
+@pytest.mark.parametrize('binary', ['/fake/chrome', None])
+def test_shared_binary_fixture_preserves_missing_browser_skips(monkeypatch, binary):
+    import test_web_e2e
+    monkeypatch.setattr(test_web_e2e, '_find_chrome', lambda: binary)
+    if binary:
+        assert conftest.chrome_binary.__wrapped__() == binary
+    else:
+        with pytest.raises(pytest.skip.Exception, match='Chrome/Chromium not installed'):
+            conftest.chrome_binary.__wrapped__()
 
 
 def test_real_collection_partitions_every_test_once_including_custom_browser_fixtures():
@@ -175,6 +225,9 @@ def test_real_collection_partitions_every_test_once_including_custom_browser_fix
     assert any(node.startswith('tests/test_web_e2e_more.py::') for node in browser)
     assert any(node.startswith('tests/test_desktop_notice_page.py::') for node in browser)
     assert any(node.startswith('tests/test_web_timeline.py::') for node in browser)
+    for module in ('test_web_math_ui', 'test_web_feel', 'test_web_attachments'):
+        imported_fixture_tests = {node for node in all_tests if node.startswith(f'tests/{module}.py::')}
+        assert imported_fixture_tests and imported_fixture_tests <= browser, module
     shards = [collect('--suite=browser', f'--shard={index}/3') for index in range(1, 4)]
     assert all(shards) and set.union(*shards) == browser
     assert sum(map(len, shards)) == len(browser)

@@ -18,19 +18,14 @@ from fakes import FakeResponses, call, say, send_json, send_sse, stream_events
 from freehand import server, session
 from freehand.runtime.agent import Agent
 
-pytestmark = pytest.mark.browser
-
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5E"
                        "rkJggg==")
 _type, _press = e2e._type, e2e._press
 
 
 @pytest.fixture()
-def page():
-    chrome = e2e._find_chrome()
-    if not chrome:
-        pytest.skip("Chrome/Chromium not installed")
-    p = e2e.CDPPage(chrome)
+def page(chrome_binary):
+    p = e2e.CDPPage(chrome_binary)
     try:
         yield p
     finally:

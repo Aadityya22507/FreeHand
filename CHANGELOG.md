@@ -17,6 +17,7 @@ All notable changes to Freehand are recorded here. The format follows
   reports one required result, and avoids rerunning the full suite during desktop packaging.
 
 ### Fixed
+- CI routes imported and renamed browser fixtures to jobs with Chrome and math fonts, and diagnoses stalled tests.
 - Web settings now apply notification preference updates as soon as saving completes, even if Settings is closed before
   the request finishes.
 

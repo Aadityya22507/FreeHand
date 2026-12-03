@@ -28,7 +28,7 @@ def pytest_collection_modifyitems(config, items):
     suite, partition = config.getoption("--suite"), config.getoption("--shard")
     selected, deselected = [], []
     for item in items:
-        if "chrome_page" in item.fixturenames:
+        if "chrome_binary" in item.fixturenames:
             item.add_marker(pytest.mark.browser)
         browser = item.get_closest_marker("browser") is not None
         keep = suite == "all" or browser == (suite == "browser")
@@ -40,6 +40,16 @@ def pytest_collection_modifyitems(config, items):
     if deselected:
         config.hook.pytest_deselected(items=deselected)
         items[:] = selected
+
+
+@pytest.fixture
+def chrome_binary():
+    # The dependency follows a page fixture when another module imports or renames it.
+    from test_web_e2e import _find_chrome
+    chrome = _find_chrome()
+    if not chrome:
+        pytest.skip("Chrome/Chromium not installed")
+    return chrome
 
 
 def pytest_sessionstart(session):

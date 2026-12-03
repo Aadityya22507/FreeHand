@@ -20,7 +20,8 @@ quick checks ──┴─► core + browser + runtime/install/dependencies ─�
 
 Core and browser are disjoint test sets. The default `pytest -q` still runs their union. CI does not retry failed
 tests automatically, turn errors into warnings, or accept a missing browser. JUnit results and the 20 slowest test
-phases are recorded; browser failures also retain screenshots and bounded diagnostic state. Artifact names include
+phases are recorded; a test stalled for two minutes dumps thread stacks. Browser failures also retain screenshots
+and bounded diagnostic state. Artifact names include
 the platform and shard so that results cannot overwrite one another.
 
 A small allowlist of root documentation and files under `docs/` takes the quick path. A source change mixed with
@@ -52,11 +53,13 @@ uv run pytest -q --suite=browser --require-browser --shard=2/3 --durations=20
 uv run pytest -q tests/test_ci.py tests/test_release_workflows.py
 ```
 
-Browser tests using the shared `chrome_page` fixture are classified automatically, including fixtures depending on
-it. A module which creates its own `CDPPage` must declare `pytestmark = pytest.mark.browser`; a regression test checks
-that convention. Sharding hashes the full pytest node ID with SHA-256, not Python's randomized `hash()`. The collection
-regression test verifies that the two suites cover every test exactly once, and that shards cover the browser suite
-without overlap. Run the same shard number/count to reproduce a CI failure; no parallel-test plugin is needed.
+All test functions and fixtures constructing a `CDPPage` request the shared `chrome_binary` fixture. Tests depending
+on it are classified as browser tests automatically, including imported, renamed and nested page fixtures. A regression
+test enforces this dependency so reusing a fixture cannot silently send browser work to a job without Chrome or fonts.
+An explicit `browser` marker is also supported. Sharding hashes the full pytest node ID with SHA-256, not Python's
+randomized `hash()`. Collection tests verify that the two suites cover every test exactly once, imported browser
+fixtures stay in the browser suite, and shards cover that suite without overlap. Run the same shard number/count to
+reproduce a CI failure; no parallel-test plugin is needed.
 
 ## Reading a red check
 
