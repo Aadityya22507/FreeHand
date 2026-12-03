@@ -209,7 +209,7 @@ def validate_advanced(values: dict) -> None:
                     "Choose the environment variable containing the gateway key.")
         elif key == "provider":
             from freehand.runtime import providers
-            require(value in (providers.RESPONSES, providers.CHAT, providers.ANTHROPIC), "Unknown provider.")
+            require(value in providers.PROVIDERS, "Unknown provider.")
         elif key == "auth":
             require(value in ("auto", "chatgpt", "api_key", "none"), "Unknown authentication method.")
         elif key == "api_key_env":
@@ -353,7 +353,7 @@ class Workbench:
             return {"values": {k: v for k, v in settings.items() if k in ADVANCED},
                     "defaults": {"models": session.DEFAULT_MODELS,
                                  "reasoning_effort": session.DEFAULT_CONFIG["reasoning_effort"]},
-                    "providers": ["openai-responses", "openai-chat", "anthropic"]}
+                    "providers": ["openai-responses", "openai-chat", "anthropic", "copilot"]}
         if action == "skills":
             root = auth.home() / "skills"
             rows = []

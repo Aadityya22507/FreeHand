@@ -1202,7 +1202,8 @@
       // the exact ID stays in the tooltip and in what is saved
       const modelOf = (p) => p.config.model || p.default_model || "";
       const nameOf = (id) => id ? [modelLabel(id), modelSource(id)].filter(Boolean).join(" · ") : "";
-      const signs = (p) => p.config.auth === "chatgpt" || (serviceOf(p)?.id === "chatgpt");
+      const signs = (p) => p.config.provider === "copilot" || p.config.auth === "chatgpt"
+        || (serviceOf(p)?.id === "chatgpt");
       const state = (p) => p.credential?.ready ? ["ok", tr("Ready", "可以使用")]
         : signs(p) ? ["warn", tr("Needs you to sign in", "需要登录")] : ["warn", tr("Needs an API key", "需要 API 密钥")];
       const save = async (p, change, key = null) => {
@@ -1301,6 +1302,14 @@
         // the key first when it is missing: nothing else works without it
         const keyRow = () => {
           if (p.config.auth === "none") return sub(tr("Key", "密钥"), tr("Not needed for this service.", "这个服务不需要密钥。"));
+          if (p.config.provider === "copilot") {
+            return sub("GitHub Copilot", p.credential?.ready
+              ? tr("Signed in with your Copilot subscription.", "已用你的 Copilot 订阅登录。")
+              : tr("Requires the optional official SDK; uses your Copilot subscription.",
+                "需要安装可选的官方 SDK；使用你的 Copilot 订阅。"),
+            button(tr("Sign in with GitHub", "使用 GitHub 登录"), () => signIn(() => request("connections")
+              .then((d) => { data = d; if (active(body)) draw(); }), "copilot"), "ink"));
+          }
           if (signs(p)) {
             if (p.credential?.ready) return sub(tr("ChatGPT", "ChatGPT"), tr("Signed in with your ChatGPT plan.",
               "已用你的 ChatGPT 订阅登录。"));
@@ -1439,7 +1448,8 @@
             const tile = el("button", "service-tile");
             tile.type = "button";
             tile.dataset.service = preset.id;
-            const hint = preset.id === "chatgpt" ? tr("Your ChatGPT plan, no key", "用 ChatGPT 订阅，无需密钥")
+            const hint = preset.id === "copilot" ? tr("Your Copilot subscription, official SDK", "Copilot 订阅，官方 SDK")
+              : preset.id === "chatgpt" ? tr("Your ChatGPT plan, no key", "用 ChatGPT 订阅，无需密钥")
               : ["ollama", "lmstudio"].includes(preset.id) ? tr("Runs on this computer", "在本机运行")
                 : preset.id === "custom" ? tr("Any compatible endpoint", "任意兼容接口") : tr("API key", "API 密钥");
             const words = el("span", "words");
@@ -1528,27 +1538,46 @@
           if (active(body)) draw();
           toast(tr("Connection added", "连接已添加"));
         };
-        if (preset.id === "chatgpt") {
-          const ready = data.items.some((p) => signs(p) && p.credential?.ready);
+        if (preset.id === "copilot") {
+          const ready = data.items.some((p) => p.config.provider === "copilot" && p.credential?.ready);
+          nodes.push(actions(tr("Authorize with a GitHub device code. Requires freehand-ai[copilot].",
+            "通过 GitHub 设备码授权。需要安装 freehand-ai[copilot]。"),
+          button(ready ? tr("Add", "添加") : tr("Sign in with GitHub", "使用 GitHub 登录"),
+            () => ready ? create() : signIn(create, "copilot"), "ink")));
+        } else if (preset.id === "chatgpt") {
+          const ready = data.items.some((p) => serviceOf(p)?.id === "chatgpt" && p.credential?.ready);
           nodes.push(actions(tr("Opens ChatGPT in your browser to sign in.", "将在浏览器中打开 ChatGPT 登录。"),
             button(ready ? tr("Add", "添加") : tr("Sign in with ChatGPT", "使用 ChatGPT 登录"),
               () => ready ? create() : signIn(create), "ink")));
         } else nodes.push(actions("", button(tr("Add connection", "添加连接"), create, "ink")));
         return nodes;
       };
-      // ChatGPT's sign-in happens in the browser; this waits for it, then goes on
-      const signIn = async (then) => {
-        const { signin } = await api("/api/login", { service: "chatgpt" });
-        if (signin.error || !signin.url) throw new Error(signin.error || tr("The sign-in could not start.",
-          "无法开始登录。"));
-        window.open(signin.url, "_blank", "noopener");
-        toast(tr("Finish signing in in your browser", "请在浏览器中完成登录"));
-        for (let i = 0; i < 400 && active(body); i++) {
-          await new Promise((r) => setTimeout(r, 1500));
-          const next = await api(withCwd("/api/settings")).catch(() => null);
-          if (next?.signin?.error) throw new Error(next.signin.error);
-          if (next?.signin?.done) { await then(); return; }
-        }
+      // SDK startup can take time on first use; keep polling until the device code is ready.
+      const signIn = async (then, service = "chatgpt") => {
+        let { signin } = await api("/api/login", { service });
+        let opened = false;
+        const notice = el("div", "card", tr("Starting sign-in…", "正在启动登录…"));
+        notice.setAttribute("role", "status");
+        body.prepend(notice);
+        try {
+          for (let i = 0; i < 400 && active(body); i++) {
+            if (signin?.error) throw new Error(signin.error);
+            if (signin?.url && !opened) {
+              opened = true;
+              window.open(signin.url, "_blank", "noopener");
+              const link = el("a", "", tr("Open sign-in page", "打开登录页面"));
+              link.href = signin.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+              notice.replaceChildren(text(signin.code
+                ? tr(`Enter code ${signin.code} on GitHub.`, `在 GitHub 上输入设备码 ${signin.code}。`)
+                : tr("Finish signing in in your browser.", "请在浏览器中完成登录。")), link);
+            }
+            if (signin?.done) { await then(); return; }
+            await new Promise((r) => setTimeout(r, 1500));
+            const next = await api(withCwd("/api/settings")).catch(() => null);
+            if (next?.signin) signin = next.signin;
+          }
+          if (active(body)) throw new Error(tr("Sign-in timed out. Try again.", "登录超时，请重试。"));
+        } finally { notice.remove(); }
       };
       draw();
     },
@@ -1611,7 +1640,7 @@
       };
       // what a row says under its name: the model, then whether it can be used yet
       const status = (p) => {
-        const source = p.credential?.source, signs = p.config.auth === "chatgpt";
+        const source = p.credential?.source, signs = p.config.auth === "chatgpt" || p.config.provider === "copilot";
         const said = { environment: tr("Key from environment", "密钥来自环境变量"), saved: tr("Key saved", "密钥已保存"),
           "sign-in": tr("Signed in", "已登录"), none: tr("No key needed", "无需密钥") }[source];
         return [p.config.model || p.default_model || tr("Service default", "服务默认"),
@@ -1738,7 +1767,7 @@
       profileName.setAttribute("aria-label", "Connection name");
       let makeDefault = false, removeKey = false;
       const protocols = { "openai-responses": "OpenAI Responses", "openai-chat": "OpenAI Chat Completions",
-        anthropic: "Anthropic Messages" };
+        anthropic: "Anthropic Messages", copilot: "GitHub Copilot (official SDK)" };
       const provider = select(data.providers.map((p) => [p, protocols[p] || p]), values.provider || "openai-responses");
       provider.setAttribute("aria-label", "Protocol");
       const authentication = select([["auto", tr("Automatic", "自动")], ["api_key", tr("API key", "API 密钥")],
@@ -1998,7 +2027,8 @@
         toggle(false, (on) => { makeDefault = on; }, tr("Use for new conversations", "用于新会话")))] : [];
       // A key means nothing to a ChatGPT sign-in or to a local server without authentication.
       const showKey = () => {
-        keyCard.hidden = Boolean(profile) && ["chatgpt", "none"].includes(authentication.value);
+        keyCard.hidden = provider.value === "copilot" || (Boolean(profile)
+          && ["chatgpt", "none"].includes(authentication.value));
       };
       authentication.addEventListener("change", showKey);
       showKey();
