@@ -6,6 +6,9 @@ All notable changes to Freehand are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Linux x86_64 RPM desktop packages for installation with dnf on Fedora, built and published alongside AppImage and deb.
+
 ## [0.1.1] - 2026-12-03
 
 ### Added

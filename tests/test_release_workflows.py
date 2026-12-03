@@ -138,3 +138,30 @@ def test_packaging_uses_validated_sources_and_smoke_tests_the_native_bundle_inst
         assert command in package
     bundle = (ROOT / "desktop" / "scripts" / "bundle-cli.sh").read_text()
     assert 'FREEHAND_HOME="$(mktemp -d)" desktop/runtime/freehand/freehand --version' in bundle
+
+
+def test_linux_desktop_release_builds_and_collects_rpm_alongside_existing_formats():
+    package = json.loads((ROOT / "desktop" / "package.json").read_text())
+    assert package["build"]["linux"]["target"] == ["AppImage", "deb", "rpm"]
+    assert package["homepage"] == "https://github.com/microsoft/FreeHand"
+    assert package["build"]["linux"]["maintainer"] == "Microsoft Corporation"
+    assert package["build"]["publish"] == [{
+        "provider": "github", "owner": "microsoft", "repo": "FreeHand", "releaseType": "draft",
+    }]
+
+    source = (WORKFLOWS / "desktop-release.yml").read_text()
+    packaging = job(source, "package")
+    # The native Ubuntu runner is x64; the bundled CLI and Electron must have the same architecture.
+    assert "os: [macos-15, macos-15-intel, ubuntu-24.04]" in packaging
+    linux_deps = re.search(
+        r"(?ms)^      - name: Install Linux packaging tools\n(.*?)(?=^      - )", packaging,
+    )
+    assert linux_deps
+    assert "if: runner.os == 'Linux'" in linux_deps.group(1)
+    assert "sudo apt-get install -y --no-install-recommends rpm xz-utils" in linux_deps.group(1)
+    assert packaging.index("Install Linux packaging tools") < packaging.index("npm run bundle:cli")
+    for suffix in ("AppImage", "deb", "rpm"):
+        assert f"            desktop/dist/*.{suffix}\n" in packaging
+    # Both publishing modes use the configured targets, rather than a hard-coded format list.
+    assert "npx electron-builder --publish always $extra" in packaging
+    assert "npx electron-builder --publish never $extra" in packaging
