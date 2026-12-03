@@ -6,6 +6,9 @@ All notable changes to Freehand are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Linux deb packaging supplies the required project homepage and maintainer metadata.
+
 ## [0.1.1] - 2026-12-03
 
 ### Added
