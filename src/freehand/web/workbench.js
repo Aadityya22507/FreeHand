@@ -143,6 +143,7 @@
             { code: "discovery_timeout" })), 5000);
         })]);
         check.models = got.models;
+        check.metadata = got.metadata;
       } catch (error) { check.error = error; }
       finally {
         clearTimeout(timer);
@@ -1844,12 +1845,78 @@
       toggle(false, (on) => { removeKey = on; forgetChoices(); }, tr("Remove saved key", "移除已保存的密钥"))));
       const budgets = [
         entry("context_window", tr("Context window", "上下文窗口"), tr(
-          "Optional token limit for context accounting. Empty uses the model catalog.",
-          "可选，用于计算上下文容量；留空使用模型目录数据。"), "", "tokens"),
+          "Tokens available for context. Your entry overrides the connection's catalog defaults.",
+          "上下文可用 Token 数；手动填写可覆盖目录建议值。"), "", "tokens"),
         entry("max_output_tokens", tr("Output token limit", "输出 Token 上限"), tr(
-          "Optional request limit; ChatGPT sign-in ignores this setting. Empty uses the runtime default.",
-          "可选的请求输出上限；ChatGPT 登录模式不使用此项。留空使用运行时默认值。"), "", "tokens"),
+          "Maximum tokens per reply. ChatGPT sign-in ignores this setting.",
+          "每次回复的 Token 上限；ChatGPT 登录模式不使用此项。"), "", "tokens"),
       ];
+      const limitNote = text("", "model-limit-note");
+      limitNote.setAttribute("role", "status");
+      const automaticLimits = new Map(), manualLimits = new Set(), scopedLimits = new Set();
+      const removedModelLimits = new Set();
+      const metadata = new Map();
+      let limitsRevision = 0, limitsTimer;
+      for (const name of ["context_window", "max_output_tokens"]) {
+        if (fields[name].value) manualLimits.add(name);
+        fields[name].addEventListener("input", () => {
+          manualLimits.add(name);
+          automaticLimits.delete(name);
+          fields[name].removeAttribute("data-catalog");
+          const row = modelRows.find((row) => row.box.isConnected && row.id.value.trim() === fields.model.value.trim());
+          if (scopedLimits.has(name) && row) row.inputs[name].value = fields[name].value;
+        });
+      }
+      const refreshLimits = async () => {
+        clearTimeout(limitsTimer);
+        const revision = ++limitsRevision, id = fields.model.value.trim();
+        let info = metadata.get(id), failed = false;
+        if (id && !info) {
+          try {
+            info = (await request("model-metadata", { model: id }, null)).metadata || {};
+            metadata.set(id, info);
+          } catch { failed = true; }
+        }
+        if (!active(body) || revision !== limitsRevision || fields.model.value.trim() !== id) return;
+        const saved = modelRows.find((row) => row.box.isConnected && row.id.value.trim() === id)?.inputs || {};
+        let found = false, filled = false;
+        for (const name of ["context_window", "max_output_tokens"]) {
+          // An empty explicit model override inherits the connection; do not silently pin a catalog value.
+          const suggested = saved[name] ? saved[name].value : (!removedModelLimits.has(id) && info?.[name]);
+          found ||= Boolean(suggested);
+          // Even an intentionally cleared field must survive a late lookup or a subsequent model pick.
+          if (manualLimits.has(name)) continue;
+          const value = suggested ? String(suggested) : "";
+          fields[name].value = value;
+          automaticLimits.set(name, value);
+          if (saved[name]) scopedLimits.add(name);
+          if (value) {
+            fields[name].dataset.catalog = "true";
+            scopedLimits.add(name);
+            filled = true;
+          } else fields[name].removeAttribute("data-catalog");
+        }
+        limitNote.textContent = filled ? tr(
+          "Model limits filled in · Saved for this model only. Your entries are kept; service limits may differ.",
+          "已自动填入模型限额 · 自动值仅为此模型保存，保留手动填写值；服务实际限额可能不同。")
+          : Object.keys(saved).length && !manualLimits.size ? tr(
+            "This model inherits connection defaults. Empty output uses the runtime default.",
+            "此模型沿用连接默认限额，输出上限留空时使用运行时默认值。")
+          : found ? tr("Your manual limits are kept. You can also set limits for individual models below.",
+            "已保留手动限额，也可在下方为单个模型设置限额。")
+          : failed ? tr("Could not read the local catalog. You can still enter limits manually.",
+            "暂时无法读取本地目录，仍可手动填写限额。")
+          : id ? tr("No limits in the local catalog. Enter your service's limits, or leave empty for defaults.",
+            "本地目录暂无此模型的限额。可按服务说明填写，或留空使用默认值。")
+          : tr("Choose or type a model ID to fill limits from the local catalog. No network lookup is needed.",
+            "选择或输入模型 ID，即可从本地目录填入限额，无需联网查询。");
+      };
+      fields.model.addEventListener("input", () => {
+        ++limitsRevision;
+        clearTimeout(limitsTimer);
+        limitsTimer = setTimeout(refreshLimits, 150);
+      });
+      fields.model.addEventListener("change", () => { void refreshLimits(); });
       const requestFields = [
         jsonField("gateway", tr("Gateway (JSON)", "网关（JSON）"), tr(
           "Uses api_base, api_key_env, accounts and optional anthropic_api_base. Overrides the endpoint; "
@@ -1875,6 +1942,12 @@
           const f = field(title, values[key] ?? "", key === "reasoning_effort" ? "text" : "number");
           f.input.setAttribute("aria-label", `Override ${key}`);
           inputs[key] = f.input;
+          f.input.addEventListener("input", () => {
+            if (idField.input.value.trim() !== fields.model.value.trim() || !scopedLimits.has(key)) return;
+            fields[key].value = f.input.value;
+            manualLimits.delete(key);
+            automaticLimits.set(key, f.input.value);
+          });
           box.append(f.wrap);
         }
         // Request bodies remain opt-in raw JSON; they are never implied to work for every protocol.
@@ -1884,7 +1957,9 @@
         inputs.request_extra = extra.input;
         box.prepend(idField.wrap);
         box.append(extra.wrap, button(tr("Remove model override", "移除模型覆盖"), () => {
+          removedModelLimits.add(idField.input.value.trim());
           box.remove();
+          void refreshLimits();
           box.dispatchEvent(new Event("input", { bubbles: true }));
           modelOptions.dispatchEvent(new Event("input", { bubbles: true }));
         }));
@@ -1901,7 +1976,11 @@
         fields.api_key_env.value, fields.gateway.value, key.value, removeKey]);
       let savedConnection = connectionState(), saving = false;
       const choices = select([["", tr("Choose a model…", "选择模型…")]], "", (picked) => {
-        if (picked) fields.model.value = picked;
+        if (picked) {
+          fields.model.value = picked;
+          fields.model.dispatchEvent(new Event("input", { bubbles: true }));
+          void refreshLimits();
+        }
       });
       choices.setAttribute("aria-label", "Available models");
       const available = card(tr("Available models", "可用模型"),
@@ -1927,6 +2006,7 @@
         const got = profile ? await checkConnection(profile.id, view.session) : await api(withCwd("/api/models"));
         if (!active(body) || saving || connectionState() !== connection) return;
         if (got.error) throw got.error;
+        for (const [id, info] of Object.entries(got.metadata || {})) metadata.set(id, info);
         choices.replaceChildren();
         for (const [id, label] of [["", tr("Choose a model…", "选择模型…")],
           ...got.models.map((id) => [id, id])]) {
@@ -1942,6 +2022,10 @@
       browse.className = "link-btn load-models";
       model.querySelector(".what").append(browse);
       const save = button(profile ? tr("Save", "保存") : tr("Save defaults", "保存默认配置"), async () => {
+        const selectedModel = fields.model.value.trim();
+        await refreshLimits();
+        if (fields.model.value.trim() !== selectedModel) throw new Error(tr(
+          "The selected model changed. Review its limits and save again.", "所选模型已更改，请确认限额后重新保存。"));
         const next = { provider: provider.value, auth: authentication.value };
         if (!modelOnly) next.unbounded_connection_retries = network;
         const overrides = Object.create(null);
@@ -1959,16 +2043,28 @@
             } else overrides[id][key] = key === "reasoning_effort" ? value : Number(value);
           }
         }
-        next.model_options = Object.keys(overrides).length ? overrides : null;
         for (const [name, node] of Object.entries(fields)) {
           const typed = node.value.trim();
-          if (["gateway", "request_extra", "shell_environment_policy"].includes(name) && typed) {
+          const automatic = automaticLimits.has(name) && typed === automaticLimits.get(name);
+          if (automatic || scopedLimits.has(name) && selectedModel) {
+            // Edits to a suggested limit must change that model's value, not a lower-priority connection default.
+            if (selectedModel && typed) {
+              overrides[selectedModel] ||= {};
+              if (automatic) overrides[selectedModel][name] ??= Number(typed);
+              else overrides[selectedModel][name] = Number(typed);
+            } else if (selectedModel && overrides[selectedModel] && !automatic) {
+              delete overrides[selectedModel][name];
+              if (!Object.keys(overrides[selectedModel]).length) delete overrides[selectedModel];
+            }
+            next[name] = null;
+          } else if (["gateway", "request_extra", "shell_environment_policy"].includes(name) && typed) {
             try {
               next[name] = JSON.parse(typed);
               if (!next[name] || Array.isArray(next[name]) || typeof next[name] !== "object") throw new Error();
             } catch { throw new Error(tr(`${name} must be a JSON object.`, `${name} 必须是 JSON 对象。`)); }
           } else next[name] = !typed ? null : numbers.has(name) ? Number(typed) : typed;
         }
+        next.model_options = Object.keys(overrides).length ? overrides : null;
         const name = next.gateway?.api_key_env || next.api_key_env
           || (next.provider === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY");
         if (key.value && !/^[A-Z_][A-Z0-9_]{0,100}$/.test(name)) {
@@ -2033,13 +2129,14 @@
       authentication.addEventListener("change", showKey);
       showKey();
       if (modelOnly) {
-        body.replaceChildren(...identity, ...(checkCard ? [checkCard] : []), model, effort, keyCard,
-          ...forNew, signInHint,
+        body.replaceChildren(...identity, ...(checkCard ? [checkCard] : []), model, ...budgets, limitNote,
+          effort, keyCard, ...forNew, signInHint,
           disclosure(tr("Endpoint and authentication", "接口与认证"), ...connection, ...requestFields),
-          disclosure(tr("Limits and per-model overrides", "限制与单模型覆盖"), ...budgets, modelOptions),
+          disclosure(tr("Per-model overrides", "单模型覆盖"), modelOptions),
           actions("", ...(options.footer || []), save));
       }
       if (profile && !profile.id && profile.preset === "custom") body.querySelector("details").open = true;
+      void refreshLimits();
     },
     async skills(body) {
       const data = await request("skills");

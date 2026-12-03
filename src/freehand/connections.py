@@ -238,7 +238,10 @@ def models(request: dict, cwd: Path) -> dict:
     if gw:
         cfg.update(session.gateway_route(str(config.get("model") or session.DEFAULT_MODEL), gw))
     try:
-        return {"models": ui.list_models(cfg), "current": cfg.get("model")}
+        names = ui.list_models(cfg)
+        cache = session.models_cache().get("models") or {}
+        return {"models": names, "current": cfg.get("model"),
+                "metadata": {name: session.model_metadata(name, cache=cache) for name in names}}
     except Exception as exc:
         code, message = discovery_error(exc)
         raise WorkbenchError(message, 502, code="discovery_" + code) from None

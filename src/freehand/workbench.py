@@ -347,6 +347,10 @@ class Workbench:
                 rows.append(row)
             return {"items": rows,
               "note": "Local session estimates, not a provider bill or remaining subscription quota."}
+        if action == "model-metadata":
+            model = data.get("model", "")
+            require(isinstance(model, str) and len(model) <= 500, "Invalid model ID.")
+            return {"model": model, "metadata": session.model_metadata(model)}
         if action == "advanced":
             settings = session.read_settings()
             # Arbitrary request bodies may contain credentials. Only the routing/knob allowlist is returned.

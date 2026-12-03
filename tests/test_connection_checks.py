@@ -144,4 +144,4 @@ def test_anthropic_discovery_does_not_retry_or_follow_pages(client, monkeypatch)
 def test_empty_model_list_is_not_an_authentication_failure(client, monkeypatch):
     monkeypatch.setattr(ui, "list_models", lambda cfg: [])
     cid = conn.add(client)
-    assert wb.post(client, "connection-models", id=cid) == (200, {"models": [], "current": "custom"})
+    assert wb.post(client, "connection-models", id=cid) == (200, {"models": [], "current": "custom", "metadata": {}})

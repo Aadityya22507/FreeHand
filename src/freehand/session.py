@@ -21,6 +21,7 @@ try:
 except ImportError:
     fcntl = None  # type: ignore[assignment]
 
+from freehand import modelmetadata
 from freehand.runtime import auth, providers
 from freehand.runtime.agent import DEFAULT_CONFIG, base_model
 
@@ -343,7 +344,8 @@ def refresh_models(token: str, api_base: str, provider: str = providers.RESPONSE
 
 def sync_catalog(url: str | None = None, timeout: float = 15.0) -> int:
     """Sync model context windows and per-token pricing from an external JSON catalog (default: models.dev/api.json)
-    into models.json. Returns how many model entries were updated; returns 0 if catalog sync is disabled."""
+    into models.json, including output limits and capabilities. Returns the number of updated model entries;
+    returns 0 if catalog sync is disabled."""
     settings = load_settings()
     target = url if url is not None else settings.get("model_catalog_url", DEFAULT_CATALOG_URL)
     if not target:
@@ -351,7 +353,7 @@ def sync_catalog(url: str | None = None, timeout: float = 15.0) -> int:
     raw = auth.get_json(str(target), timeout=timeout)
     if not isinstance(raw, dict):
         return 0
-    updates: dict[str, dict[str, Any]] = {}
+    updates: dict[str, dict[str, Any]] = modelmetadata.build(raw)
     for prov in raw.values():
         models = prov.get("models") if isinstance(prov, dict) else None
         if not isinstance(models, dict):
@@ -362,9 +364,6 @@ def sync_catalog(url: str | None = None, timeout: float = 15.0) -> int:
             entry: dict[str, Any] = {}
             if info.get("name"):
                 entry["display_name"] = str(info["name"])
-            ctx = (info.get("limit") or {}).get("context") if isinstance(info.get("limit"), dict) else None
-            if isinstance(ctx, (int, float)) and ctx > 0:
-                entry["context_window"] = int(ctx)
             cost = info.get("cost") if isinstance(info.get("cost"), dict) else None
             if cost and isinstance(cost.get("input"), (int, float)) and isinstance(cost.get("output"), (int, float)):
                 inp = float(cost["input"]) / 1e6
@@ -375,7 +374,7 @@ def sync_catalog(url: str | None = None, timeout: float = 15.0) -> int:
                 entry["pricing"] = {"input": inp, "cached_input": cr, "cache_write": cw, "output": out}
             if entry:
                 for key in dict.fromkeys((str(slug), str(slug).rsplit("/", 1)[-1])):
-                    updates[key] = entry
+                    updates.setdefault(key, {}).update(entry)
     if not updates:
         return 0
     with _settings_lock():
@@ -393,11 +392,23 @@ def models_stale() -> bool:
     return time.time() - float(models_cache().get("fetched") or 0) > MODELS_TTL_S
 
 
-def context_window(model: str) -> int | None:
-    cached = (models_cache().get("models") or {}).get(model) or {}
+def context_window(model: str, *, cache: dict[str, Any] | None = None) -> int | None:
+    known = (models_cache().get("models") or {}) if cache is None else cache
+    cached = modelmetadata.clean(known.get(model))
     bm = base_model(model)
     return (cached.get("context_window") or CONTEXT_WINDOWS.get(model)
-            or CONTEXT_WINDOWS.get(bm) or CONTEXT_WINDOWS.get(bm.lower()))
+            or CONTEXT_WINDOWS.get(bm) or CONTEXT_WINDOWS.get(bm.lower())
+            or modelmetadata.lookup(model).get("context_window") or modelmetadata.lookup(bm).get("context_window"))
+
+
+def model_metadata(model: str, *, cache: dict[str, Any] | None = None) -> dict[str, Any]:
+    known = (models_cache().get("models") or {}) if cache is None else cache
+    metadata = modelmetadata.lookup(model) or modelmetadata.lookup(base_model(model))
+    metadata.update(modelmetadata.clean(known.get(model)))
+    window = context_window(model, cache=known)
+    if window:
+        metadata["context_window"] = window
+    return modelmetadata.clean(metadata)
 
 
 def new_config(cwd: Path, *, interactive: bool, overrides: dict[str, Any] | None = None) -> dict[str, Any]:

@@ -68,12 +68,29 @@ settings. The default connection cannot be deleted until another default is sele
 its saved keys (which may be shared) and existing conversations. Unsaved edits are confirmed before switching
 connections or service presets, and failed saves retain the draft and typed key.
 
-**Model limits & overrides** provides a connection-level context window and output token limit, plus an editor
-for exact model IDs. Each model can override effort, context window, output limit and Chat Completions request
-parameters. Empty model fields inherit the connection default; a model-specific extra-parameters object replaces
-the connection-level object rather than deep-merging it. An empty context window uses the model catalog;
-an empty output limit uses the runtime default. ChatGPT sign-in ignores the output-token request limit.
-Extra request parameters are Chat Completions only, not a generic parameter surface for every protocol.
+**Model limits** are visible beside the model picker. Choosing or typing a known model ID fills its context
+window and output token limit from a bundled models.dev snapshot and the local metadata cache. This also works
+before a new connection is saved, without fetching a remote model list. Unknown IDs remain usable: enter the
+service's limits yourself or leave them empty. No model request or catalog download happens to fill these fields.
+
+Automatic values, including edits to those suggestions, are saved **for the selected model only**. Existing
+connection-wide limits and manual entries are kept; switching models never overwrites a manual edit. The
+**Per-model overrides** editor also accepts effort and Chat Completions request parameters for exact model IDs.
+Empty override fields inherit the connection default. An extra-parameters object replaces the connection-level
+object rather than deep-merging it. An empty context window uses the model catalog; an empty output limit uses
+the runtime default. ChatGPT sign-in ignores the output-token request limit. Extra request parameters are Chat
+Completions only, not a generic parameter surface for every protocol.
+
+Catalog values are suggestions, not a guarantee of your endpoint's allowance. When the same model ID has
+conflicting catalog entries, the snapshot uses the smallest reported limit; adjust it to match your service.
+`freehand models --sync` explicitly refreshes local context windows, output limits, capabilities and pricing.
+Saved model overrides still take precedence and are not rewritten by a sync. Context lookup retains its existing
+cache and built-in-table precedence, with the bundled snapshot as an additional offline fallback. This does not
+enable context compaction; that remains a separate setting.
+
+The snapshot ships with the Python package and desktop app; builds and normal use do not download it. Maintainers
+can update it with `uv run python scripts/model-metadata.py`, or generate it offline with
+`uv run python scripts/model-metadata.py --source /path/to/api.json`. The same input produces the same file.
 Custom request headers, capability declarations, pricing editors and named parameter variants are not implemented.
 
 Connection changes affect **new conversations only**; an existing conversation retains its connection snapshot,
