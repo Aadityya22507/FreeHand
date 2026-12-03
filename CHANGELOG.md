@@ -24,6 +24,9 @@ All notable changes to Freehand are recorded here. The format follows
 - Desktop publishing joins all native builds into one verified release draft with both Mac architectures in the update
   manifest, Linux AppImage/deb/RPM entries and desktop checksums, without overwriting existing releases.
 
+- After a desktop update, a busy older background service is replaced automatically once idle, preserving drafts
+  and the selected conversation instead of silently continuing to run the old build (#45).
+
 ### Documentation
 - Credit pi-mono (MIT, Earendil Inc.) for the context compaction that `src/freehand/runtime/compaction.py` adapts from
   it, in `THIRD_PARTY_NOTICES.md` and the file header.
