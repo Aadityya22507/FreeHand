@@ -46,6 +46,7 @@ except ImportError:                    # run as a script (container mode)
     import auth as _auth  # noqa: E402
     from calltrace import mark_cache_points  # noqa: E402
 
+COPILOT = "copilot"
 RESPONSES, ANTHROPIC, CHAT = "openai-responses", "anthropic", "openai-chat"
 
 
@@ -1439,7 +1440,54 @@ class Anthropic:
             agent._check_cancel()
 
 
-PROVIDERS = {RESPONSES: Responses, CHAT: Chat, ANTHROPIC: Anthropic}
+class Copilot(Chat):
+    """Official SDK inference, using Chat-shaped editable history and Freehand-owned tool execution."""
+
+    name = COPILOT
+    api_base = "https://api.githubcopilot.com"
+    api_key_env = "COPILOT_GITHUB_TOKEN"
+
+    def __init__(self) -> None:
+        self.bridge = None
+
+    def close(self) -> None:
+        if self.bridge is not None:
+            self.bridge.close()
+
+    def send(self, agent: Any, token: str | None, kind: str) -> dict[str, Any]:
+        try:
+            from . import copilot
+        except ImportError:
+            import copilot
+        cfg = agent.cfg
+        if (cfg.get("gateway") or (cfg.get("api_base") or self.api_base).rstrip("/") != self.api_base
+                or cfg.get("auth") not in (None, "auto") or cfg.get("request_extra")
+                or cfg.get("max_output_tokens")):
+            raise HTTPStatusError(400, "Copilot uses the official SDK sign-in; custom endpoints, authentication "
+                                  "modes, request_extra and max_output_tokens are not supported.")
+        if self.bridge is None:
+            self.bridge = copilot.Bridge()
+        body = {"model": cfg["model"], "prompt": agent.prompt, "items": agent.items, "tools": agent.tools,
+                "effort": cfg.get("reasoning_effort")}
+        agent.sending(body, "items")
+        agent._last_transport = "copilot-sdk"
+        agent._resp = self.bridge
+
+        def notify(message: dict[str, Any]) -> None:
+            if message.get("event"):
+                agent._response_started = True
+                agent._on_stream(message["event"], message.get("data") or {})
+        try:
+            return self.bridge.request("call", body, timeout=response_timeout(agent), notify=notify,
+                                       check=agent._check_cancel)
+        except copilot.CopilotError as exc:
+            agent._check_cancel()
+            raise HTTPStatusError(exc.status, str(exc)) from None
+        finally:
+            agent._resp = None
+
+
+PROVIDERS = {RESPONSES: Responses, CHAT: Chat, ANTHROPIC: Anthropic, COPILOT: Copilot}
 
 
 # ---- switching APIs mid-session (/model across Responses, Anthropic Messages and Chat Completions) ----------------- #
@@ -1648,8 +1696,10 @@ def convert(items: list[dict[str, Any]], src: str, dst: str) -> list[dict[str, A
     """*items* in the transcript format of *dst*, or None when *src* or *dst* is unknown."""
     if src == dst and src in PROVIDERS:
         return items
-    to_resp = {RESPONSES: lambda x: x, ANTHROPIC: to_responses, CHAT: chat_to_responses}.get(src)
-    from_resp = {RESPONSES: lambda x: x, ANTHROPIC: to_anthropic, CHAT: responses_to_chat}.get(dst)
+    to_resp = {RESPONSES: lambda x: x, ANTHROPIC: to_responses,
+               CHAT: chat_to_responses, COPILOT: chat_to_responses}.get(src)
+    from_resp = {RESPONSES: lambda x: x, ANTHROPIC: to_anthropic,
+                 CHAT: responses_to_chat, COPILOT: responses_to_chat}.get(dst)
     return from_resp(to_resp(items)) if to_resp and from_resp else None
 
 def get(name: str | None) -> Any:

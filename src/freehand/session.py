@@ -26,7 +26,8 @@ from freehand.runtime.agent import DEFAULT_CONFIG, base_model
 
 PROMPT = Path(__file__).resolve().parent / "prompt.md"
 DEFAULT_MODEL = "gpt-6.1-sol"
-DEFAULT_MODELS = {providers.RESPONSES: DEFAULT_MODEL, providers.ANTHROPIC: "claude-opus-5-5", providers.CHAT: None}
+DEFAULT_MODELS = {providers.RESPONSES: DEFAULT_MODEL, providers.ANTHROPIC: "claude-opus-5-5", providers.CHAT: None,
+                  providers.COPILOT: "auto"}
 DEFAULT_CATALOG_URL = "https://models.dev/api.json"
 # Appended to the system prompt in web and desktop sessions only, the interfaces that render Markdown images; the
 # terminal interface and headless runs keep prompt.md as the paper gives it.
@@ -276,6 +277,11 @@ def credentials_problem(cfg: dict[str, Any]) -> str | None:
     has, and for any service but the two public ones: a gateway or a local server may need no key at all."""
     name = str(cfg.get("provider") or providers.RESPONSES)
     prov = providers.get(name)
+    if name == providers.COPILOT:
+        from freehand.runtime import copilot
+        if not copilot.available():
+            return copilot.INSTALL
+        return None if copilot.ready() else "Not signed in with GitHub Copilot. Run `freehand login copilot`."
     mode = str(cfg.get("auth") or "auto")
     env = str(cfg.get("api_key_env") or prov.api_key_env)
     if mode == "none" or name == providers.CHAT:

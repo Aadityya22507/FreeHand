@@ -233,6 +233,8 @@ def plan_text(agent: Agent) -> str:
     if provider == "anthropic":
         key = key_text(env)
         return f"Anthropic API{via} · {key}" if key else "Anthropic API · no key: freehand login anthropic"
+    if provider == providers.COPILOT:
+        return "Using GitHub Copilot subscription (official SDK)"
     if provider == "openai-chat":
         return f"{agent.cfg.get('api_base') or 'set api_base'} · {key_text(env) or 'no API key'}"
     kind = agent.meta.get("auth") or ""
@@ -2199,6 +2201,9 @@ class Interactive:
         if acct and acct.get("refresh_token"):
             found.append(f"ChatGPT sign-in ({acct.get('email') or acct.get('subject')})"
                          + ("" if acct.get("plan_usage") else ", plan usage not enabled") + (" (in use)" * chatgpt))
+        from freehand.runtime import copilot
+        if copilot.ready():
+            found.append("GitHub Copilot (official runtime)")
         saved = store.api_keys()
         for name in sorted({v[2] for v in cli.KEY_SERVICES.values()} | set(saved)):
             used = " (in use)" if name == env and not chatgpt else ""
@@ -2431,7 +2436,8 @@ class Interactive:
         rows = [("Continue with ChatGPT", "your Plus or Pro plan; opens the browser"),
                 ("Paste an OpenAI API key", "kept in auth.json, never shown"),
                 ("Paste an Anthropic API key", "for Claude models; kept the same way"),
-                ("Another service: OpenRouter, DeepSeek, Gemini…", "paste its API key; or a gateway or local server")]
+                ("Another service: OpenRouter, DeepSeek, Gemini…", "paste its API key; or a gateway or local server"),
+                ("Continue with GitHub Copilot", "your Copilot subscription; requires the optional official SDK")]
         pick = self.select("Set up Freehand" if missing else "Sign in", rows, filterable=False,
                            subtitle=("Nothing to sign requests with yet. " if missing else "")
                            + "Pick how the model is reached; /login brings this list back.")
@@ -2450,7 +2456,10 @@ class Interactive:
                      "that serves several model families. `freehand login --key-env NAME` saves its key.\n"
                      f"How to: docs/gateway.md · {GATEWAY_DOC}")
             return not missing
-        if pick == 0:
+        if pick == 4:
+            import argparse
+            cli.login_copilot(argparse.Namespace(no_browser=False, default=True))
+        elif pick == 0:
             self.login_chatgpt()
         elif pick in (1, 2):
             self.login_key(("openai", "anthropic")[pick - 1])
@@ -2885,6 +2894,11 @@ def warm_models(cfg: dict[str, Any]) -> None:
 
 def _fetch_models(cfg: dict[str, Any]) -> list[str]:
     provider = str(cfg.get("provider") or "openai-responses")
+    if provider == providers.COPILOT:
+        from freehand.runtime import copilot
+        result = copilot.invoke("models")
+        copilot.remember(result["status"])
+        return [m["slug"] for m in result["models"]]
     gw = cfg.get("gateway")
     if gw:                                           # every model the gateway serves, whichever API it takes
         return [m["slug"] for m in auth.list_models(providers.api_key(str(gw.get("api_key_env") or "")),

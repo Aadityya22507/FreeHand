@@ -912,6 +912,8 @@ class Agent:
         before, previous = len(self.items), self.cfg.get("model")
         self.items = items
         self.cfg.update(model=model, provider=provider, **settings)
+        if hasattr(self.provider, "close"):
+            self.provider.close()
         self.provider = _providers.get(provider)
         self.load_prompt()                               # the image note names the new format
         self.request_ends = []
@@ -1067,6 +1069,8 @@ class Agent:
     # ---- model ------------------------------------------------------------------------------------------------------ #
     def credentials(self, force_refresh: bool = False) -> tuple[str | None, str]:
         """The secret for the next call and which credential it is: "chatgpt", "api_key" or "none"."""
+        if self.provider.name == _providers.COPILOT:
+            return None, "copilot"
         mode = str(self.cfg.get("auth") or "auto")
         if plan_signs(self.cfg):
             return _auth.Store().access_token(force_refresh), "chatgpt"
@@ -1190,6 +1194,8 @@ class Agent:
         status = exc.status
         if status == 0:
             return f"No answer from {host}{retried}: {detail}"
+        if status == 401 and self.provider.name == _providers.COPILOT:
+            return "GitHub Copilot sign-in was not accepted. Run `freehand login copilot` to sign in again."
         if status == 401:
             fix = (f"Run {self.login_hint} to sign in again." if chatgpt else
                    f"Check the key in ${env}, or save a new one with {self.login_hint}.")
@@ -1578,6 +1584,9 @@ class Agent:
         """Load state, config and prompt. Returns whether an earlier run of this session was resumed."""
         resumed = self.load_state()
         self.load_config()
+        previous = getattr(self, "provider", None)
+        if hasattr(previous, "close"):
+            previous.close()
         self.provider = _providers.get(self.cfg.get("provider"))
         self.load_prompt()
         self.meta["src_hash"] = src_hash(RUNTIME_DIR)   # the code running now is what is on disk
