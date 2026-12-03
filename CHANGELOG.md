@@ -9,6 +9,12 @@ All notable changes to Freehand are recorded here. The format follows
 ### Added
 - Linux x86_64 RPM desktop packages for installation with dnf on Fedora, built and published alongside AppImage and deb.
 
+### Fixed
+- Desktop updates explicitly discover preview/stable releases, retain postponed downloads, and validate macOS updates
+  before stopping the local service. Unsigned Mac previews offer the matching official installer instead.
+- Desktop publishing joins all native builds into one verified release draft with both Mac architectures in the update
+  manifest, Linux AppImage/deb/RPM entries and desktop checksums, without overwriting existing releases.
+
 ## [0.1.1] - 2026-12-03
 
 ### Added

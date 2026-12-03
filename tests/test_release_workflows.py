@@ -44,7 +44,7 @@ def test_shared_checks_cover_supported_platforms_browser_runtime_install_and_dep
     assert "--python 3.9" in job(source, "runtime-python39")
     assert 'sh install.sh' in job(source, "install-script")
     dependencies = job(source, "desktop-dependencies")
-    commands = ("npm ci", "npm audit --audit-level=moderate", "npm run test:build-deps")
+    commands = ("npm ci", "npm audit --audit-level=moderate", "npm run test:build-deps", "npm run test:updates")
     positions = [dependencies.index(command) for command in commands]
     assert positions == sorted(positions)
     assert "--omit" not in dependencies
@@ -140,13 +140,44 @@ def test_packaging_uses_validated_sources_and_smoke_tests_the_native_bundle_inst
     assert 'FREEHAND_HOME="$(mktemp -d)" desktop/runtime/freehand/freehand --version' in bundle
 
 
+def test_desktop_publishing_joins_all_platforms_and_never_lets_builders_upload():
+    source = (WORKFLOWS / "desktop-release.yml").read_text()
+    package = job(source, "package")
+    assert "--publish never" in package and "--publish always" not in source
+    assert "contents: write" not in package and "GH_TOKEN" not in package
+    assert "npm run test:updates" in package
+    assert "forceCodeSigning=true" in package and "stapler validate" in package
+    assert "freehandUpdateChannel" in package and "freehandMacSigned" in package
+    assert "options: [preview, stable]" in source and "default: preview" in source
+    assert "group: desktop-release" in source and "cancel-in-progress: false" in source
+    publishing = job(source, "publish")
+    assert "needs: [checks, package]" in publishing
+    assert "if: inputs.publish" in publishing
+    assert "always()" not in publishing and "continue-on-error" not in source
+    assert "merge-multiple: true" not in publishing
+    assert publishing.index("release-updates.js merge") < publishing.index("release-updates.js publish")
+    assert "RELEASE_COMMIT: ${{ github.sha }}" in publishing
+
+
+def test_desktop_checks_use_persisted_channel_and_rosetta_architecture():
+    source = (ROOT / "desktop/main.js").read_text()
+    assert 'metadata.freehandUpdateChannel' in source
+    assert 'metadata.freehandMacSigned === true' in source
+    assert 'app.runningUnderARM64Translation ? "arm64" : process.arch' in source
+    assert '"package-type"' in source and 'process.env.APPIMAGE' in source
+    package = json.loads((ROOT / "desktop/package.json").read_text())
+    assert package["freehandUpdateChannel"] == "preview"
+    assert package["freehandMacSigned"] is False
+    assert package["build"]["publish"][0]["channel"] == "latest"
+
+
 def test_linux_desktop_release_builds_and_collects_rpm_alongside_existing_formats():
     package = json.loads((ROOT / "desktop" / "package.json").read_text())
     assert package["build"]["linux"]["target"] == ["AppImage", "deb", "rpm"]
     assert package["homepage"] == "https://github.com/microsoft/FreeHand"
     assert package["build"]["linux"]["maintainer"] == "Microsoft Corporation"
     assert package["build"]["publish"] == [{
-        "provider": "github", "owner": "microsoft", "repo": "FreeHand", "releaseType": "draft",
+        "provider": "github", "owner": "microsoft", "repo": "FreeHand", "releaseType": "draft", "channel": "latest",
     }]
 
     source = (WORKFLOWS / "desktop-release.yml").read_text()
@@ -162,6 +193,7 @@ def test_linux_desktop_release_builds_and_collects_rpm_alongside_existing_format
     assert packaging.index("Install Linux packaging tools") < packaging.index("npm run bundle:cli")
     for suffix in ("AppImage", "deb", "rpm"):
         assert f"            desktop/dist/*.{suffix}\n" in packaging
-    # Both publishing modes use the configured targets, rather than a hard-coded format list.
-    assert "npx electron-builder --publish always $extra" in packaging
+    # Builders retain every configured format; only the joined job can publish.
+    assert "--publish always" not in source
+    assert "release-updates.js publish" in job(source, "publish")
     assert "npx electron-builder --publish never $extra" in packaging
