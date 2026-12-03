@@ -43,7 +43,6 @@ Codex、Claude Code、Gemini CLI、OpenCode、Pi、DeepSeek Harness と比較し
 
 ## ニュース
 
-- **[2026.12]** 🏆 **Freehand** が [Hugging Face Daily Papers](https://huggingface.co/papers/2612.02442) で **デイリー1位（#1 Paper of the Day）** および **トレンド2位（#2 Trending Paper）** を獲得しました！
 - **[2026.12]** 📄 [Freehand の論文](https://arxiv.org/abs/2612.02442) を公開し、`freehand-ai` を [PyPI](https://pypi.org/project/freehand-ai/) でオープンソース化しました。
 
 ## インストール

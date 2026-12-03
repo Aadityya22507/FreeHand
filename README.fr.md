@@ -47,7 +47,6 @@ modifications](CHANGELOG.md)
 
 ## Actualités
 
-- **[2026.12]** 🏆 **Freehand** s'est classé **#1 Paper of the Day** et **#2 Trending Paper** sur [Hugging Face Daily Papers](https://huggingface.co/papers/2612.02442) !
 - **[2026.12]** 📄 Publication de [l'article Freehand](https://arxiv.org/abs/2612.02442) et mise en open source de `freehand-ai` sur [PyPI](https://pypi.org/project/freehand-ai/).
 
 ## Installation

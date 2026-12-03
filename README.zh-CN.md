@@ -43,7 +43,6 @@ Freehand 得分最高、成本最低，平均耗时也最短。
 
 ## 动态
 
-- **[2026.12]** 🏆 **Freehand** 登上 [Hugging Face Daily Papers](https://huggingface.co/papers/2612.02442) **日榜第 1 名** 与 **Trending 趋势榜第 2 名**！
 - **[2026.12]** 📄 发布 [Freehand 论文](https://arxiv.org/abs/2612.02442)，并在 [PyPI](https://pypi.org/project/freehand-ai/) 开源 `freehand-ai`。
 
 ## 安装

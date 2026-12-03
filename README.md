@@ -43,7 +43,6 @@ them well: with weaker models, traditional harnesses still do better ([Results](
 
 ## News
 
-- **[2026.12]** 🏆 **Freehand** ranked **#1 Paper of the Day** and **#2 Trending Paper** on [Hugging Face Daily Papers](https://huggingface.co/papers/2612.02442)!
 - **[2026.12]** 📄 Released the [Freehand paper](https://arxiv.org/abs/2612.02442) and open-sourced `freehand-ai` on [PyPI](https://pypi.org/project/freehand-ai/).
 
 ## Install

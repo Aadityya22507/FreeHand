@@ -45,7 +45,6 @@ DeepSeek Harness와 비교한 결과, 실행한 모든 설정에서 가장 높�
 
 ## 소식
 
-- **[2026.12]** 🏆 **Freehand**가 [Hugging Face Daily Papers](https://huggingface.co/papers/2612.02442)에서 **오늘의 논문 1위(#1 Paper of the Day)** 및 **트렌딩 2위(#2 Trending Paper)**에 올랐습니다!
 - **[2026.12]** 📄 [Freehand 논문](https://arxiv.org/abs/2612.02442)을 공개하고 `freehand-ai`를 [PyPI](https://pypi.org/project/freehand-ai/)에 오픈소스로 출시했습니다.
 
 ## 설치
