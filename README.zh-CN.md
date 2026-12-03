@@ -111,7 +111,7 @@ freehand web              # 在浏览器中打开同样的会话
 桌面应用是可选的：文件、改动、Git 和终端都在对话旁边，并且与终端版共用同一套会话和设置，在一边开始的会话可以在另一边继续。
 
 [GitHub Releases](https://github.com/microsoft/FreeHand/releases) 已提供未签名预览版安装包（macOS Apple Silicon
-`.dmg`/`.zip` 及 Linux `.AppImage`）。由于正式的 Apple 签名公证安装包暂未发布，macOS 用户下载后请先将
+`.dmg`/`.zip` 及 Linux `.AppImage`、`.deb` 与 `.rpm`）。由于正式的 Apple 签名公证安装包暂未发布，macOS 用户下载后请先将
 **Freehand.app** 拖入 **Applications**，首次打开前在终端执行一次以下命令解除隔离属性：
 
 ```bash

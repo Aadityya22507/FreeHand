@@ -117,10 +117,10 @@ Toutes les commandes, touches, commandes slash et paramètres sont décrits dans
 L'application de bureau est facultative : les fichiers, les modifications, Git et un terminal sont affichés à côté de
 la conversation, et elle partage ses sessions et ses paramètres avec le terminal.
 
-Des installeurs d'aperçu non signés (macOS Apple Silicon `.dmg`/`.zip` et Linux `.AppImage`) sont disponibles sur
-[GitHub Releases](https://github.com/microsoft/FreeHand/releases). Les versions macOS signées et notariées n'étant pas
-encore publiées, glissez **Freehand.app** dans **Applications** puis supprimez une fois l'attribut de quarantaine avant
-le premier lancement :
+Des installeurs d'aperçu non signés (macOS Apple Silicon `.dmg`/`.zip` et Linux `.AppImage`, `.deb` et `.rpm`) sont
+disponibles sur [GitHub Releases](https://github.com/microsoft/FreeHand/releases). Les versions macOS signées et
+notariées n'étant pas encore publiées, glissez **Freehand.app** dans **Applications** puis supprimez une fois
+l'attribut de quarantaine avant le premier lancement :
 
 ```bash
 xattr -cr /Applications/Freehand.app

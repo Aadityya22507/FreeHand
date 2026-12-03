@@ -112,9 +112,10 @@ Every command, key, slash command and setting is in [docs/usage.md](docs/usage.m
 The desktop app is optional. It puts files, changes, Git and a terminal next to the conversation, and shares its
 sessions and settings with the terminal, so a session started in one continues in the other.
 
-Unsigned preview installers (macOS Apple Silicon `.dmg`/`.zip` and Linux `.AppImage`) are available on
-[GitHub Releases](https://github.com/microsoft/FreeHand/releases). Because signed and notarized macOS builds are not
-published yet, drag **Freehand.app** into **Applications** and clear the quarantine attribute once before opening:
+Unsigned preview installers (macOS Apple Silicon `.dmg`/`.zip` and Linux `.AppImage`, `.deb` and `.rpm`) are
+available on [GitHub Releases](https://github.com/microsoft/FreeHand/releases). Because signed and notarized macOS
+builds are not published yet, drag **Freehand.app** into **Applications** and clear the quarantine attribute once
+before opening:
 
 ```bash
 xattr -cr /Applications/Freehand.app

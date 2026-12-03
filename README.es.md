@@ -117,10 +117,10 @@ Todos los comandos, teclas, comandos de barra diagonal y opciones de configuraci
 La aplicación de escritorio es opcional: los archivos, los cambios, Git y una terminal aparecen junto a la
 conversación, y comparte sus sesiones y su configuración con la interfaz de terminal.
 
-Los instaladores de vista previa sin firmar (macOS Apple Silicon `.dmg`/`.zip` y Linux `.AppImage`) están disponibles
-en [GitHub Releases](https://github.com/microsoft/FreeHand/releases). Como todavía no hay compilaciones firmadas y
-notarizadas para macOS, arrastra **Freehand.app** a **Applications** y elimina el atributo de cuarentena una vez antes
-de abrirla:
+Los instaladores de vista previa sin firmar (macOS Apple Silicon `.dmg`/`.zip` y Linux `.AppImage`, `.deb` y `.rpm`)
+están disponibles en [GitHub Releases](https://github.com/microsoft/FreeHand/releases). Como todavía no hay
+compilaciones firmadas y notarizadas para macOS, arrastra **Freehand.app** a **Applications** y elimina el atributo
+de cuarentena una vez antes de abrirla:
 
 ```bash
 xattr -cr /Applications/Freehand.app
