@@ -313,6 +313,8 @@ class Responses:
             "store": False, "include": ["reasoning.encrypted_content"],
             "stream": bool(cfg.get("stream", True)) or plan,       # a ChatGPT sign-in requires streaming
         }
+        if cfg.get("service_tier") is not None:
+            body["service_tier"] = cfg["service_tier"]
         if cfg.get("reasoning_summary"):
             body["reasoning"]["summary"] = cfg["reasoning_summary"]
         if cfg.get("prompt_cache_key", True):

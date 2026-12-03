@@ -28,6 +28,7 @@ replaced by defaults and never written over.
 | `provider` | `openai-responses`, `anthropic`, `openai-chat` | `openai-responses` | the API of new sessions; `--provider` overrides it for one |
 | `model` | a model name | `gpt-6.1-sol`, or `claude-opus-5-5` with `anthropic` | written by `/model`; `--model` overrides it |
 | `reasoning_effort` | `low`, `medium`, `high`, `xhigh`, `max` | `high` | written by `/effort`; `--effort` overrides it |
+| `service_tier` | a tier name or `null` | none | `openai-responses` only: explicit processing tier; unset omits it |
 | `api_base` | a URL | the provider's own | where requests go; the OpenAI ones include `/v1` |
 | `api_key_env` | a variable name | `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` | which key signs requests (see below) |
 | `auth` | `auto`, `chatgpt`, `api_key`, `none` | `auto` | `auto` uses the ChatGPT sign-in when there is one, else the key |
@@ -42,8 +43,8 @@ replaced by defaults and never written over.
 | `gateway` | an object | none | one service for several model families: see [gateway.md](gateway.md) |
 | `mcp_servers` | `{"<name>": {...}}` | none | MCP servers, written by `freehand mcp add`: see [MCP servers](usage.md#mcp-servers) |
 
-`model`, `api_base`, `api_key_env`, `auth` and `request_extra` belong to the `provider` in the same file; a session
-started with another `--provider` does not take them.
+`model`, `api_base`, `api_key_env`, `auth`, `request_extra` and `service_tier` belong to the `provider` in the same
+file; a session started with another `--provider` does not take them.
 
 ### Models settings (web and desktop)
 
@@ -75,7 +76,8 @@ service's limits yourself or leave them empty. No model request or catalog downl
 
 Automatic values, including edits to those suggestions, are saved **for the selected model only**. Existing
 connection-wide limits and manual entries are kept; switching models never overwrites a manual edit. The
-**Per-model overrides** editor also accepts effort and Chat Completions request parameters for exact model IDs.
+**Per-model overrides** editor also accepts effort, Responses processing tiers and Chat Completions request
+parameters for exact model IDs.
 Empty override fields inherit the connection default. An extra-parameters object replaces the connection-level
 object rather than deep-merging it. An empty context window uses the model catalog; an empty output limit uses
 the runtime default. ChatGPT sign-in ignores the output-token request limit. Extra request parameters are Chat
@@ -110,6 +112,48 @@ connection save or switch preserves it as a profile. `connections` and `active_c
 the active profile's fields remain at the top level for existing CLI/config workflows. **Advanced** edits that
 active connection alongside retry and shell limits. Gateway JSON still routes by model name and takes precedence
 over the endpoint. No connection discovery or inference is automatically run merely by opening Settings.
+
+### Responses processing tier
+
+**Settings → Models → Processing tier** sets `service_tier` for an OpenAI Responses connection, independently of
+model and reasoning effort. Web and desktop use the same setting; the conversation's model picker is unchanged.
+**Unspecified (server default)** removes the setting and omits the request field. It is not the same as explicitly
+choosing **Standard (default)**. A per-model tier overrides the connection's tier; **Inherit connection** (an absent
+or `null` model option) restores inheritance. Switching models restores that model's override or the connection default.
+Saving affects new conversations only; existing conversations retain their connection snapshot.
+
+For CLI/headless use, set this in `~/.freehand/config.json` for new sessions, or in a session's `config.json` before
+resuming it:
+
+```json
+{
+  "provider": "openai-responses",
+  "service_tier": "priority"
+}
+```
+
+Unset or `null` omits `service_tier`; an explicit value is sent unchanged, including over WebSocket transport.
+Freehand does not change model, effort or authentication, silently downgrade the tier, or retry a rejected tier
+without it. The service decides availability and actual processing; requesting a tier does not guarantee it is used.
+`request_extra` remains Chat Completions only; this setting does not add a tier to Chat or Anthropic requests.
+
+Authentication differences (official documentation checked 2026-12-03; no live inference probe):
+
+- **OpenAI API key:** [Fast mode](https://developers.openai.com/api/docs/guides/fast-mode) documents both
+  `priority` and `fast` on supported models, at a per-token premium over Standard. The
+  [Responses reference](https://developers.openai.com/api/reference/resources/responses/methods/create) also lists
+  `auto`, `default`, `flex`, `scale` and `ultrafast`; access and availability vary. With no tier supplied, OpenAI uses
+  project defaults, which may themselves enable Fast mode. Its response can report a different actual tier, for
+  example `default` after a service-side downgrade. Freehand's local token-cost estimates are not a tier-aware bill.
+- **ChatGPT sign-in:** uses the same public Responses endpoint but draws on ChatGPT plan usage, not API-key billing.
+  The [plan API requirements](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations)
+  require `store: false` and `stream: true`, and reject fields such as `max_output_tokens`; Freehand preserves these
+  restrictions. They do not list `service_tier` as unsupported, but do not explicitly confirm `priority` availability
+  or its plan-usage treatment either. **Priority on ChatGPT plans is unconfirmed**, not implied by API-key support.
+  Freehand forwards an explicitly chosen tier with either authentication method and surfaces any service rejection;
+  it never falls back to an API key to obtain a tier. Leave it unspecified if unsure.
+- **Compatible Responses services:** support and pricing are defined by that service. Saved tier names not in the
+  dropdown are preserved; Freehand does not maintain a model-specific tier allowlist.
 
 ### Retries and recovery
 

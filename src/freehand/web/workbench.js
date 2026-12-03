@@ -1817,6 +1817,31 @@
       const effort = entry("reasoning_effort", tr("Reasoning effort", "推理强度"),
         tr("A level your model supports, such as low, medium or high.",
           "填写模型支持的级别，例如 low、medium 或 high。"), data.defaults?.reasoning_effort || "high");
+      const tierSelect = (value, inherited = false) => {
+        const choices = [["", inherited ? tr("Inherit connection", "继承连接设置")
+          : tr("Unspecified (server default)", "未指定（跟随服务端）")],
+        ["default", tr("Standard (default)", "标准（default）")],
+        ["priority", tr("Priority (fast mode)", "优先（priority）")],
+        ["auto", tr("Automatic (auto)", "自动（auto）")], ["flex", "Flex (flex)"],
+        ["fast", "Fast (fast)"], ["ultrafast", "Ultrafast (ultrafast)"], ["scale", "Scale (scale)"]];
+        // Preserve explicit values from newer APIs or compatible services when editing other settings.
+        if (value && !choices.some(([key]) => key === value)) choices.push([value, value]);
+        return select(choices, value || "");
+      };
+      const tier = tierSelect(values.service_tier);
+      tier.setAttribute("aria-label", tr("Processing tier", "处理档位"));
+      fields.service_tier = tier;
+      const tierCard = card(tr("Processing tier", "处理档位"), tr(
+        "Unspecified sends no tier. Model and effort stay unchanged. Availability and pricing depend on the service; "
+          + "Priority/Fast can cost more. ChatGPT plan support is not confirmed. Applies to new conversations only.",
+        "未指定时不发送档位，不改变模型和推理强度。支持情况和计费由服务决定，优先处理可能费用更高；"
+          + "ChatGPT 订阅支持情况尚未确认。保存后仅影响新会话。"), tier);
+      const tierRows = [tierCard];
+      const showTiers = () => {
+        for (const row of tierRows) row.hidden = provider.value !== "openai-responses";
+      };
+      provider.addEventListener("change", showTiers);
+      showTiers();
       const connection = [
         card(tr("Protocol", "协议"), tr("How Freehand talks to the service", "Freehand 与服务通信的方式"), provider),
         entry("api_base", tr("Endpoint", "接口地址"), tr("Empty: the service's own. OpenAI APIs usually include /v1.",
@@ -1950,6 +1975,14 @@
           });
           box.append(f.wrap);
         }
+        const modelTier = tierSelect(values.service_tier, true);
+        modelTier.setAttribute("aria-label", "Override service_tier");
+        inputs.service_tier = modelTier;
+        const tierRow = field(tr("Processing tier", "处理档位"), "");
+        tierRow.input.replaceWith(modelTier);
+        tierRows.push(tierRow.wrap);
+        box.append(tierRow.wrap);
+        showTiers();
         // Request bodies remain opt-in raw JSON; they are never implied to work for every protocol.
         const extra = field(tr("Extra parameters (Chat only, JSON)", "额外参数（仅 Chat，JSON）"),
           values.request_extra ? JSON.stringify(values.request_extra, null, 2) : "", "textarea");
@@ -2036,15 +2069,15 @@
           overrides[id] = {};
           for (const [key, input] of Object.entries(entry.inputs)) {
             const value = input.value.trim();
-            if (!value) continue;
+            if (!value || (key === "service_tier" && provider.value !== "openai-responses")) continue;
             if (key === "request_extra") {
               try { overrides[id][key] = JSON.parse(value); }
               catch { throw new Error(tr("Extra parameters must be valid JSON.", "额外参数必须是有效 JSON。")); }
-            } else overrides[id][key] = key === "reasoning_effort" ? value : Number(value);
+            } else overrides[id][key] = ["reasoning_effort", "service_tier"].includes(key) ? value : Number(value);
           }
         }
         for (const [name, node] of Object.entries(fields)) {
-          const typed = node.value.trim();
+          const typed = name === "service_tier" && provider.value !== "openai-responses" ? "" : node.value.trim();
           const automatic = automaticLimits.has(name) && typed === automaticLimits.get(name);
           if (automatic || scopedLimits.has(name) && selectedModel) {
             // Edits to a suggested limit must change that model's value, not a lower-priority connection default.
@@ -2130,7 +2163,7 @@
       showKey();
       if (modelOnly) {
         body.replaceChildren(...identity, ...(checkCard ? [checkCard] : []), model, ...budgets, limitNote,
-          effort, keyCard, ...forNew, signInHint,
+          effort, tierCard, keyCard, ...forNew, signInHint,
           disclosure(tr("Endpoint and authentication", "接口与认证"), ...connection, ...requestFields),
           disclosure(tr("Per-model overrides", "单模型覆盖"), modelOptions),
           actions("", ...(options.footer || []), save));
