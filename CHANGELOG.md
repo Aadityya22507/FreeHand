@@ -41,6 +41,10 @@ All notable changes to Freehand are recorded here. The format follows
 - Web settings now apply notification preference updates as soon as saving completes, even if Settings is closed before
   the request finishes.
 
+### Documentation
+- Credit pi-mono (MIT, Earendil Inc.) for the context compaction that `src/freehand/runtime/compaction.py` adapts from
+  it, in `THIRD_PARTY_NOTICES.md` and the file header.
+
 ## [0.1.0] - 2026-12-01
 
 The first public release.
