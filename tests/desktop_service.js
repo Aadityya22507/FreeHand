@@ -18,7 +18,7 @@ function harness(first) {
   const h = { outputs: [first], starts: [], loads: [], notices: [], events: [], pings: 0,
     health: { busy: true }, recovery: {}, saved: {}, flush: async () => true };
   const renderer = vm.createContext({
-    document: { body: { inert: false } }, tr: (en) => en, notice: (text) => h.notices.push(text),
+    document: { body: { inert: false }, documentElement: { lang: "en" } }, notice: (text) => h.notices.push(text),
     keepDraft() { h.events.push("keep"); },
     saveDrafts() { h.events.push("save"); h.recovery = { "freehand.drafts": { s1: "unsent draft" } }; },
     window: { freehandStorage: { async flush() {
