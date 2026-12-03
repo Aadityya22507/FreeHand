@@ -162,6 +162,11 @@ demás.**
 | Cuánto dura un comando (ejecución) | tiempos de espera e intervalos de sondeo fijos | el modelo fija el tiempo de espera de cada comando y puede ejecutar trabajos en segundo plano |
 | Qué permanece en el contexto (memoria) | compactación automática con un umbral fijo | el modelo gestiona su propio contexto durante la ejecución |
 
+La compactación automática sigue disponible como opción y está desactivada por defecto. Si la prefieres,
+actívala en **Settings → Context** o en `config.json`;
+consulta [docs/config.md](docs/config.md#optional-context-compaction).
+Su implementación está adaptada de [pi](https://github.com/badlogic/pi-mono).
+
 Antes de que empiece la tarea, el modelo ve unos 0.35K tokens y una sola herramienta. Después de cada turno, también ve
 su propio medidor: tamaño del contexto, tokens (con la parte almacenada en caché), costo y tiempo transcurrido.
 

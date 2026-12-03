@@ -16,6 +16,11 @@ All notable changes to Freehand are recorded here. The format follows
 - Desktop publishing joins all native builds into one verified release draft with both Mac architectures in the update
   manifest, Linux AppImage/deb/RPM entries and desktop checksums, without overwriting existing releases.
 
+### Documentation
+- Credit pi-mono (MIT, Earendil Inc.) for the context compaction that `src/freehand/runtime/compaction.py` adapts from
+  it, in `THIRD_PARTY_NOTICES.md` and the file header.
+- The READMEs now say that automatic compaction is optional and off by default, and how to turn it on.
+
 ## [0.1.1] - 2026-12-03
 
 ### Added

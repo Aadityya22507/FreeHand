@@ -154,6 +154,10 @@ For weaker models these presets are a crutch; for frontier models they become a 
 | How long a command runs (execution) | fixed timeouts and poll intervals | the model sets each command's timeout and can run jobs detached |
 | What stays in context (memory) | automatic compaction at a fixed threshold | the model manages its own context at runtime |
 
+Automatic compaction is still available as an option and is off by default. If you prefer it, turn it on in
+**Settings → Context** or in `config.json`; see [docs/config.md](docs/config.md#optional-context-compaction).
+Its implementation is adapted from [pi](https://github.com/badlogic/pi-mono).
+
 Before the task begins the model sees about 0.35K tokens and one tool. After every turn it also sees its own meter:
 context size, tokens (with the cached share), cost and elapsed time.
 

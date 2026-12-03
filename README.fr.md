@@ -162,6 +162,11 @@ décider de tout le reste.**
 | Durée d'exécution d'une commande (exécution) | délais d'expiration et intervalles d'interrogation fixes | le modèle fixe le délai d'expiration de chaque commande et peut lancer des tâches en mode détaché |
 | Ce qui reste dans le contexte (mémoire) | compactage automatique à seuil fixe | le modèle gère son propre contexte pendant l'exécution |
 
+Le compactage automatique reste disponible en option et est désactivé par défaut. Si vous le préférez,
+activez-le dans **Settings → Context** ou dans `config.json` ;
+voir [docs/config.md](docs/config.md#optional-context-compaction).
+Son implémentation est adaptée de [pi](https://github.com/badlogic/pi-mono).
+
 Avant le début de la tâche, le modèle voit environ 0.35K jetons et un seul outil. Après chaque tour, il voit aussi son
 propre compteur : taille du contexte, jetons (avec la part mise en cache), coût et temps écoulé.
 
