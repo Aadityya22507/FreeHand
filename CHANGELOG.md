@@ -12,6 +12,7 @@ All notable changes to Freehand are recorded here. The format follows
 - PyPI package `freehand-ai` installation instructions and badge in the READMEs.
 
 ### Changed
+- Fake API servers used by offline tests close promptly instead of waiting for the default half-second server poll.
 - CI separates cross-platform core tests from sharded browser tests, gives documentation-only changes a quick path,
   reports one required result, and avoids rerunning the full suite during desktop packaging.
 
