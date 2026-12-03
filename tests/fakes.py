@@ -14,6 +14,9 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+# shutdown() waits for this poll; idle fake servers must not add half a second to each test.
+SERVER_POLL_INTERVAL = 0.02
+
 PKG = Path(__file__).resolve().parents[1] / "src" / "freehand"
 RUNTIME = PKG / "runtime"
 PROMPT = PKG / "prompt.md"
@@ -100,7 +103,8 @@ class FakeResponses:
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
-        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        threading.Thread(target=self.httpd.serve_forever, kwargs={"poll_interval": SERVER_POLL_INTERVAL},
+                         daemon=True).start()
 
     def close(self):
         self.httpd.shutdown()
@@ -208,7 +212,8 @@ class FakeAuth:
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
-        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        threading.Thread(target=self.httpd.serve_forever, kwargs={"poll_interval": SERVER_POLL_INTERVAL},
+                         daemon=True).start()
 
     def close(self):
         self.httpd.shutdown()

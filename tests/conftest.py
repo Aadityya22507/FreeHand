@@ -1,11 +1,55 @@
+import argparse
+import hashlib
 import os
 import warnings
 
 import pytest
 
 
+def shard(value):
+    try:
+        index, count = (int(part) for part in value.split("/"))
+        if 1 <= index <= count:
+            return index, count
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError("shard must be INDEX/COUNT with 1 <= INDEX <= COUNT")
+
+
 def pytest_addoption(parser):
+    parser.addoption("--suite", choices=("all", "core", "browser"), default="all",
+                     help="Run all tests, non-browser tests, or real-browser tests")
+    parser.addoption("--shard", type=shard, help="Run one deterministic shard, e.g. 1/3")
     parser.addoption("--require-browser", action="store_true", help="Fail instead of skipping missing browser tests")
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    suite, partition = config.getoption("--suite"), config.getoption("--shard")
+    selected, deselected = [], []
+    for item in items:
+        if "chrome_binary" in item.fixturenames:
+            item.add_marker(pytest.mark.browser)
+        browser = item.get_closest_marker("browser") is not None
+        keep = suite == "all" or browser == (suite == "browser")
+        if keep and partition:
+            index, count = partition
+            bucket = int.from_bytes(hashlib.sha256(item.nodeid.encode()).digest()[:8], "big") % count
+            keep = bucket == index - 1
+        (selected if keep else deselected).append(item)
+    if deselected:
+        config.hook.pytest_deselected(items=deselected)
+        items[:] = selected
+
+
+@pytest.fixture
+def chrome_binary():
+    # The dependency follows a page fixture when another module imports or renames it.
+    from test_web_e2e import _find_chrome
+    chrome = _find_chrome()
+    if not chrome:
+        pytest.skip("Chrome/Chromium not installed")
+    return chrome
 
 
 def pytest_sessionstart(session):

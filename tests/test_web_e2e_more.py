@@ -24,11 +24,8 @@ _type, _press = e2e._type, e2e._press
 
 
 @pytest.fixture()
-def page():
-    chrome = e2e._find_chrome()
-    if not chrome:
-        pytest.skip("Chrome/Chromium not installed")
-    p = e2e.CDPPage(chrome)
+def page(chrome_binary):
+    p = e2e.CDPPage(chrome_binary)
     try:
         yield p
     finally:

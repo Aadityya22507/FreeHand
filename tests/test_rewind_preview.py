@@ -19,6 +19,7 @@ def message(c, text):
     c.agent.items.append(c.agent.provider.user([{'type': 'input_text', 'text': text}]))
     c.agent.journal('user', text=text)
     c.agent.save_transcript()
+    c.mine()  # Fixture setup is not an external edit that should redraw the page during a click.
     return commit
 
 

@@ -64,21 +64,21 @@ class CDPPage:
         try:
             ws_url = self._wait_ws_url()
             self.ws = wsclient.WebSocket(ws_url, {}, timeout=45.0)
+            self.seq = 0
+            self.actions = []
+            self.exceptions: list[str] = []
+            self.console_errors: list[str] = []
+            self.call("Runtime.enable")
+            self.call("Page.enable")
+            self.call("Log.enable")
+            # CI macOS runners default to Reduce Motion; opt into normal motion unless a test emulates otherwise.
+            self.call("Emulation.setEmulatedMedia", {
+                "features": [{"name": "prefers-reduced-motion", "value": "no-preference"}],
+            })
+            self.live.add(self)
         except Exception:
             self.close()
             raise
-        self.seq = 0
-        self.actions = []
-        self.exceptions: list[str] = []
-        self.console_errors: list[str] = []
-        self.call("Runtime.enable")
-        self.call("Page.enable")
-        self.call("Log.enable")
-        # CI macOS runners default to Reduce Motion; opt into normal motion unless a test emulates otherwise.
-        self.call("Emulation.setEmulatedMedia", {
-            "features": [{"name": "prefers-reduced-motion", "value": "no-preference"}],
-        })
-        self.live.add(self)
 
     def _wait_ws_url(self) -> str:
         # Chrome writes DevToolsActivePort inside user-data-dir once listening.
@@ -204,11 +204,8 @@ class CDPPage:
 
 
 @pytest.fixture()
-def chrome_page():
-    chrome = _find_chrome()
-    if not chrome:
-        pytest.skip("Chrome/Chromium not installed")
-    page = CDPPage(chrome)
+def chrome_page(chrome_binary):
+    page = CDPPage(chrome_binary)
     try:
         yield page
     finally:
@@ -631,7 +628,7 @@ def test_web_e2e_up_and_down_go_through_sent_messages_and_back_to_the_draft(tmp_
         for text, n in (("first message", 1), ("second\nmessage", 2)):
             _type(chrome_page, text)
             _press(chrome_page, "Enter", 13)
-            chrome_page.wait_for(f"view.state && !view.state.busy && view.sent.length === {n}")
+            chrome_page.wait_for(f"view.state && !view.state.busy && !view.sending && view.sent.length === {n}")
         _type(chrome_page, "unfinished")
         _press(chrome_page, "ArrowUp", 38)                  # a draft is left only from its start: first the caret
         assert chrome_page.eval(value) == "unfinished" and chrome_page.eval("input.selectionStart") == 0
