@@ -15,7 +15,7 @@ import pytest
 
 import freehand
 from fakes import (FakeResponses, call, developer_texts, expected_prompt, load_runtime, make_session, meta, run_runner,
-                   say, transcript)
+                   say, send_sse, transcript)
 
 
 def serve(handler_cls):
@@ -286,7 +286,9 @@ def test_invalid_transcript_json_keeps_the_previous_context(tmp_path):
     assert meta(h)["status"] == "done"
 
 
-def test_api_rejected_transcript_edit_restores_last_accepted_context(tmp_path):
+@pytest.mark.parametrize("rejection", ["http-400", "response.failed", "error"])
+@pytest.mark.parametrize("resume", [False, True], ids=["same-run", "resumed-edit"])
+def test_api_rejected_transcript_edit_restores_last_accepted_context(tmp_path, rejection, resume):
     requests = []
     edit = "\n".join([
         "python3 - <<'PY'",
@@ -307,7 +309,14 @@ def test_api_rejected_transcript_edit_restores_last_accepted_context(tmp_path):
             request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             requests.append(request)
             if any(i.get("call_id") == "orphan" for i in request["input"]):
-                reply(self, 400, {"error": {"message": "No matching tool call for orphan"}})
+                error = {"code": "validation_error",
+                         "message": "No tool call found for function call output with call_id orphan."}
+                if rejection == "http-400":
+                    reply(self, 400, {"error": error})
+                elif rejection == "response.failed":
+                    send_sse(self, [{"type": rejection, "response": {"status": "failed", "error": error}}])
+                else:
+                    send_sse(self, [{"type": rejection, **error}])
             else:
                 output = ([call("bash", 1, command=edit)] if len(requests) == 1 else
                           [say("recovered")])
@@ -316,7 +325,15 @@ def test_api_rejected_transcript_edit_restores_last_accepted_context(tmp_path):
 
     server, url = serve(Handler)
     try:
-        h = make_session(tmp_path, url)
+        h = make_session(tmp_path, url, max_turns=1 if resume else 4)
+        if resume:
+            assert run_runner(h).returncode == 0
+            assert meta(h)["transcript_edit_pending"] is True
+            good = json.loads((h / ".state" / "transcript.last_good.json").read_text())["items"]
+            assert good == requests[0]["input"]
+            config = json.loads((h / "config.json").read_text())
+            config["max_turns"] = 4
+            (h / "config.json").write_text(json.dumps(config))
         result = run_runner(h)
     finally:
         server.shutdown()
@@ -327,6 +344,10 @@ def test_api_rejected_transcript_edit_restores_last_accepted_context(tmp_path):
     assert not any(i.get("call_id") == "orphan" for i in transcript(h))
     assert any("last accepted transcript was restored" in t for t in developer_texts(requests[2]["input"]))
     assert meta(h)["status"] == "done" and meta(h)["model_calls"] == 2
+    assert meta(h)["bash_calls"] == 1 and meta(h)["transcript_edit_pending"] is False
+    journal = [json.loads(line) for line in (h / "log" / "journal.jsonl").read_text().splitlines()]
+    assert len([item for item in journal if item["kind"] == "transcript_revert"]) == 1
+    assert "; retrying in " not in (h / "log" / "harness.log").read_text()
 
 
 # ---- runner and failure handling ------------------------------------------------------------------------------------- #
