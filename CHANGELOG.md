@@ -19,6 +19,7 @@ All notable changes to Freehand are recorded here. The format follows
   explicitly selected tiers are forwarded unchanged, while an unset tier leaves requests unchanged (#32).
 
 ### Fixed
+- Persistent MCP servers use the short socket path when a Unicode home directory exceeds the Unix byte limit.
 - Chat Completions normalizes malformed and alternate image blocks on send without rewriting the transcript;
   unusable images become text notes, and explicit 422 content-schema rejections can restore a pending edit (#70).
 - OpenAI-compatible Chat and Responses HTTP requests identify themselves as `freehand/<version>` instead of
