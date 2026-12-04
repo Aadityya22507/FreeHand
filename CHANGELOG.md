@@ -6,6 +6,9 @@ All notable changes to Freehand are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- MCP HTTP calls return completed results and errors without waiting for an event stream to close.
+
 ## [0.1.2] - 2026-12-04
 
 ### Added
