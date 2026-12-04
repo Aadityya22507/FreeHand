@@ -7,6 +7,7 @@ All notable changes to Freehand are recorded here. The format follows
 ## [Unreleased]
 
 ### Fixed
+- WebSocket HTTP proxy tunnels bracket IPv6 destination addresses correctly in CONNECT requests.
 - MCP ignores non-object JSON diagnostics on standard output while continuing to read valid protocol replies.
 - MCP tool discovery reports cyclic or incomplete pagination instead of returning duplicate or truncated tool lists.
 - Persistent MCP servers use the short socket path when a Unicode home directory exceeds the Unix byte limit.
