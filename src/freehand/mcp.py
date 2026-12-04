@@ -156,6 +156,7 @@ class Http:
                 kind = (resp.headers.get("Content-Type") or "").split(";")[0].strip()
                 if kind == "text/event-stream":
                     data: list[str] = []
+                    wanted = message.get("id") if "method" in message else None
                     for raw in resp:
                         line = raw.decode("utf-8", "replace").rstrip("\r\n")
                         if line.startswith("data:"):
@@ -163,6 +164,9 @@ class Http:
                         elif not line and data:
                             self._take("\n".join(data))
                             data = []
+                            if wanted is not None and any(m.get("id") == wanted and "method" not in m
+                                                         and ("result" in m or "error" in m) for m in self.inbox):
+                                break
                     if data:
                         self._take("\n".join(data))
                 else:
