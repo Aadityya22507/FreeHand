@@ -54,6 +54,11 @@ All notable changes to Freehand are recorded here. The format follows
   and the selected conversation instead of silently continuing to run the old build (#45).
 - Make `freehand gc` clean up sessions by time spent in Trash. Legacy entries use their modification time.
 
+- Copilot's Auto model and models without reasoning-effort support no longer fail when a reasoning level is set.
+- Copilot streaming now marks completed output items, so the live connectivity check recognizes successful turns.
+- Copilot tool turns no longer intermittently fail in the terminal after a successful response when the SDK's
+  one-turn limit notification arrives before Freehand finishes handing off the tools.
+
 ### Documentation
 - Credit pi-mono (MIT, Earendil Inc.) for the context compaction that `src/freehand/runtime/compaction.py` adapts from
   it, in `THIRD_PARTY_NOTICES.md` and the file header.
