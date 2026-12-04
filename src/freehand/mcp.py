@@ -90,7 +90,11 @@ class Stdio:
             if not line:
                 continue
             try:
-                self.inbox.put(json.loads(line))
+                message = json.loads(line)
+                if isinstance(message, dict):
+                    self.inbox.put(message)
+                else:
+                    self.errors.append(line)
             except ValueError:                       # a server that prints something else on stdout: not a message
                 self.errors.append(line)
         self.inbox.put(None)
