@@ -30,6 +30,7 @@ DEFAULT_MODEL = "gpt-6.1-sol"
 DEFAULT_MODELS = {providers.RESPONSES: DEFAULT_MODEL, providers.ANTHROPIC: "claude-opus-5-5", providers.CHAT: None,
                   providers.COPILOT: "auto"}
 DEFAULT_CATALOG_URL = "https://models.dev/api.json"
+TRASHED_AT = ".trashed-at"
 # Appended to the system prompt in web and desktop sessions only, the interfaces that render Markdown images; the
 # terminal interface and headless runs keep prompt.md as the paper gives it.
 DISPLAY_NOTE = ("\n## Displaying images\n\n"
@@ -628,6 +629,8 @@ def trash(d: Path) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists():
         target = target.with_name(f"{d.name}-{int(time.time())}")
+    # Write the timestamp before the session becomes visible to gc.
+    (d / TRASHED_AT).touch()
     shutil.move(str(d), str(target))
     return target
 

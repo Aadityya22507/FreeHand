@@ -964,7 +964,11 @@ def cmd_gc(args: argparse.Namespace) -> int:
     if trash.is_dir():
         for entry in sorted(trash.iterdir()):
             try:
-                if entry.stat().st_mtime < cutoff:
+                try:
+                    trashed_at = (entry / session.TRASHED_AT).stat().st_mtime
+                except (FileNotFoundError, NotADirectoryError):
+                    trashed_at = entry.stat().st_mtime
+                if trashed_at < cutoff:
                     remove(entry, f"trash/{entry.name}")
             except OSError:
                 pass

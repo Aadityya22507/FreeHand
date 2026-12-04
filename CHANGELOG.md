@@ -52,6 +52,7 @@ All notable changes to Freehand are recorded here. The format follows
 
 - After a desktop update, a busy older background service is replaced automatically once idle, preserving drafts
   and the selected conversation instead of silently continuing to run the old build (#45).
+- Make `freehand gc` clean up sessions by time spent in Trash. Legacy entries use their modification time.
 
 ### Documentation
 - Credit pi-mono (MIT, Earendil Inc.) for the context compaction that `src/freehand/runtime/compaction.py` adapts from
