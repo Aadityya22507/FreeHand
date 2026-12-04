@@ -245,12 +245,18 @@ class Client:
     def tools(self) -> list[dict[str, Any]]:
         found: list[dict[str, Any]] = []
         cursor = None
+        cursors: set[str] = set()
         for _ in range(50):                          # pages; no real server has this many
             page = self.request("tools/list", {"cursor": cursor} if cursor else None)
             found += [t for t in page.get("tools") or [] if isinstance(t, dict) and t.get("name")]
             cursor = page.get("nextCursor")
             if not cursor:
                 break
+            if not isinstance(cursor, str) or cursor in cursors:
+                raise McpError("the server returned an invalid or repeated tools/list cursor")
+            cursors.add(cursor)
+        else:
+            raise McpError("the server's tool list exceeded 50 pages; the list is incomplete")
         return found
 
     def call(self, tool: str, arguments: dict[str, Any]) -> dict[str, Any]:

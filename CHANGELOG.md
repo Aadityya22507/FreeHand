@@ -7,6 +7,7 @@ All notable changes to Freehand are recorded here. The format follows
 ## [Unreleased]
 
 ### Fixed
+- MCP tool discovery reports cyclic or incomplete pagination instead of returning duplicate or truncated tool lists.
 - Persistent MCP servers use the short socket path when a Unicode home directory exceeds the Unix byte limit.
 - Markdown exports close interrupted command blocks so later messages and usage totals remain readable.
 - Malformed session or runtime metadata no longer prevents other saved conversations from being listed.
