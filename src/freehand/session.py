@@ -492,9 +492,13 @@ def info(d: Path) -> dict[str, Any]:
         data = json.loads((d / "session.json").read_text(encoding="utf-8"))
     except (FileNotFoundError, ValueError):
         return {}
+    if not isinstance(data, dict):
+        return {}
     try:
         meta = json.loads((d / ".state" / "meta.json").read_text(encoding="utf-8"))
     except (FileNotFoundError, ValueError):
+        meta = {}
+    if not isinstance(meta, dict):
         meta = {}
     data["turns"] = meta.get("turn", 0)
     data["updated"] = (d / ".state" / "meta.json").stat().st_mtime if meta else (d / "session.json").stat().st_mtime

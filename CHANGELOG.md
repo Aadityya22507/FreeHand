@@ -7,6 +7,7 @@ All notable changes to Freehand are recorded here. The format follows
 ## [Unreleased]
 
 ### Fixed
+- Malformed session or runtime metadata no longer prevents other saved conversations from being listed.
 - Integrated terminals release both PTY descriptors if terminal setup fails before the shell starts.
 - MCP reports a transport error when a server closes standard output while its process remains alive.
 - Browser pull request links preserve branch names containing URL-special characters such as `#` and `%`.
