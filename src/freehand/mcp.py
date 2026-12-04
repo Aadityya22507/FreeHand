@@ -118,7 +118,10 @@ class Stdio:
         except queue.Empty:
             raise McpError(f"no answer from the server in {timeout:g} seconds" + self.said()) from None
         if message is None:
-            self.proc.wait(5)
+            try:
+                self.proc.wait(min(timeout, 0.1))
+            except subprocess.TimeoutExpired:
+                raise McpError("the server closed its output before replying" + self.said()) from None
             raise McpError(f"the server stopped (exit status {self.proc.returncode})" + self.said())
         return message
 
