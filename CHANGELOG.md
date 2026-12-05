@@ -22,6 +22,8 @@ All notable changes to Freehand are recorded here. The format follows
 - Headless runs (`freehand -p`, also with `-c` and `--resume`) expand slash commands that are messages
   (your own, the project's in a trusted folder, skills, `/init`, `/review`) as the terminal and web interfaces
   do, instead of sending the model the literal `/name` (#120).
+- A hook that starts a background process is no longer treated as timed out: such a `pre_bash` hook no longer refuses
+  the command, and other hooks no longer hold up the session for their timeout (#151).
 
 ## [0.1.2] - 2026-12-04
 
