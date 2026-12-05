@@ -289,6 +289,86 @@
   }
   // a bar for each day (each month, for the year), each painted as the bars of the README's benchmark chart; the
   // hovered one says what was spent then and by then
+  // How much of each plan is left, for the services that report it (/api/workbench/limits). Every service is drawn
+  // the same way from the same shape; one that needs a program this machine lacks says which.
+  function planLimits(items, again) {
+    const box = el("div", "usage-limits");
+    const until = (t) => {
+      const mins = Math.max(0, Math.round((t * 1000 - Date.now()) / 60000)), d = Math.floor(mins / 1440);
+      const h = Math.floor(mins % 1440 / 60), m = mins % 60;
+      const span = d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
+      return tr(`Resets in ${span}`, `${span} 后重置`);
+    };
+    const name = (w) => w.minutes >= 10080 ? tr("Weekly limit", "每周限额")
+      : w.minutes >= 1440 ? tr(`${Math.round(w.minutes / 1440)}-day limit`, `${Math.round(w.minutes / 1440)} 天限额`)
+        : w.minutes ? tr(`${Math.round(w.minutes / 60)}h limit`, `${Math.round(w.minutes / 60)} 小时限额`)
+          : tr("Limit", "限额");
+    for (const item of items) {
+      const group = el("div", "usage-limit-group"), head = el("div", "usage-limit-head");
+      head.append(el("b", "", item.name));
+      if (item.plan) head.append(el("span", "plan", item.plan));
+      group.append(head);
+      if (item.state === "ok") {
+        for (const w of item.windows) {
+          const left = Math.round(100 - w.used_percent), row = el("div", "usage-limit"), what = el("div", "what");
+          what.append(el("b", "", name(w)), el("span", "", w.resets_at ? until(w.resets_at) : ""));
+          const ring = el("span", "ring" + (left <= 10 ? " low" : ""));
+          ring.style.setProperty("--left", String(left));
+          ring.setAttribute("aria-hidden", "true");
+          row.append(what, el("span", "left", tr(`${left}% left`, `剩余 ${left}%`)), ring);
+          group.append(row);
+        }
+      } else {
+        const missing = item.state === "missing", hint = el("div", "usage-limit-hint");
+        hint.append(text(missing ? tr(`${item.name} reports what is left of a plan only through the ${item.source}, `
+          + "which is not installed on this computer. Install it and sign in to see your limits here.",
+          `${item.name} 只通过 ${item.source} 提供订阅的剩余额度，而这台电脑尚未安装。安装并登录后即可在这里查看。`)
+          : item.state === "signed_out" ? tr(`The ${item.source} is installed but not signed in.`,
+            `${item.source} 已安装但尚未登录。`)
+            : tr(`The ${item.source} could not report your limits.`, `${item.source} 未能返回额度。`)
+              + (item.detail ? ` ${item.detail}` : "")));
+        const steps = el("div", "steps");
+        for (const command of missing ? [item.install, item.login] : [item.login]) {
+          if (command) steps.append(el("code", "", command));
+        }
+        if (missing && item.can_install) {
+          steps.append(button(tr("Install Codex CLI…", "安装 Codex CLI…"), async () => {
+            // the button only asks; what will run is spelled out, and nothing runs until the person agrees
+            const yes = await confirmDialog(tr("Install the Codex CLI?", "安装 Codex CLI？"),
+              tr(`Freehand will run “${item.install}” on this computer. That downloads OpenAI's Codex command-line `
+                + "program from the npm registry and installs it for your user account, next to your other global "
+                + "npm programs. Nothing else is changed, and Freehand does not read Codex's sign-in. Afterwards, "
+                + `run “${item.login}” in a terminal to sign in. You can remove it later with `
+                + "“npm uninstall -g @openai/codex”.",
+              `Freehand 将在这台电脑上运行“${item.install}”：从 npm 仓库下载 OpenAI 的 Codex 命令行程序，并安装到`
+                + "你的用户账号下（与其他全局 npm 程序放在一起）。不会改动其他内容，Freehand 也不会读取 Codex 的登录"
+                + `信息。安装后请在终端运行“${item.login}”登录。之后可用“npm uninstall -g @openai/codex”卸载。`),
+              tr("Install", "安装"));
+            if (!yes) return;
+            const done = await post("limits-install", { service: item.id, confirm: true });
+            if (!done.ok) toast(tr("Codex CLI was not installed.", "Codex CLI 未能安装。")
+              + (done.detail ? ` ${done.detail}` : ""));
+            await again();
+          }, "ink"));
+        }
+        steps.append(button(tr("Check again", "重新检查"), again));
+        hint.append(steps);
+        group.append(hint);
+      }
+      const foot = el("p", "lede fine-print", item.state === "ok"
+        ? tr(`Reported by the ${item.source} for the account it is signed in to. `,
+          `由 ${item.source} 按其登录的账号报告。`) : "");
+      if (item.manage) {
+        const link = el("a", "", tr("Manage usage ↗", "管理用量 ↗"));
+        link.href = item.manage; link.target = "_blank"; link.rel = "noopener noreferrer";
+        foot.append(link);
+      }
+      group.append(foot);
+      box.append(group);
+    }
+    return box;
+  }
+
   function usageChart(found, period) {
     const buckets = usageBuckets(found, period), n = buckets.length;
     const top = Math.max(...buckets.map((b) => b.cost), 0.01);
@@ -998,6 +1078,15 @@
       const data = await request("usage");
       if (!active(body)) return;
       let period = "week";
+      // The page is about one service at a time: what a plan covered is not money spent with a key. It opens on the
+      // service of the conversation in view (or the one a new conversation would use).
+      // Rows that do not say their service (a server from before they did) are all shown: none can be told apart.
+      const known = data.items.some((s) => s.service);
+      const current = known ? (view.state || view.overview || {}).service || "" : "";
+      const services = [...new Set([current, ...data.items.map((s) => s.service)].filter(Boolean))];
+      let service = current, limitItems = [];
+      const mine = (s) => !service || s.service === service;
+      const onPlan = () => Boolean(service) && data.items.some((s) => s.service === service && s.plan);
       const PERIODS = [["week", tr("7 days", "7 天")], ["month", tr("This month", "本月")],
         ["year", tr("This year", "本年")]];
       const periods = seg(PERIODS, period, (v) => { period = v; draw(); });
@@ -1016,13 +1105,13 @@
       const result = el("div", "usage-result"), draw = () => {
         periods.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", PERIODS[i][0] === period));
         const from = since(period);
-        const found = data.items.filter((s) => s.updated >= from);
+        const found = data.items.filter((s) => s.updated >= from && mine(s));
         const cost = found.reduce((n, s) => n + (s.cost || 0), 0);
         // the same stretch of the period before, so "up 30%" compares like with like
         let change = null;
         {
           const start = since(period, 1), stop = period === "week" ? from : start + (Date.now() / 1000 - from);
-          const earlier = data.items.filter((s) => s.updated >= start && s.updated < stop)
+          const earlier = data.items.filter((s) => s.updated >= start && s.updated < stop && mine(s))
             .reduce((n, s) => n + (s.cost || 0), 0);
           if (earlier > 0) change = cost / earlier - 1;
         }
@@ -1031,8 +1120,12 @@
         const whole = money(cost), cents = /^\$[\d,]+\.\d\d$/.test(whole) ? whole.slice(-3) : "";
         const figure = el("b", "", cents ? whole.slice(0, -3) : whole);
         if (cents) figure.append(el("small", "", cents));
-        const caption = { month: tr("Spent this month", "本月花费"), week: tr("Spent in the last 7 days",
-          "最近 7 天花费"), year: tr("Spent this year", "今年花费") }[period];
+        const caption = onPlan() ? { month: tr("Covered by your plan this month, at API prices",
+          "本月由订阅承担（按 API 价格折算）"), week: tr("Covered by your plan in the last 7 days, at API prices",
+          "最近 7 天由订阅承担（按 API 价格折算）"), year: tr("Covered by your plan this year, at API prices",
+          "今年由订阅承担（按 API 价格折算）") }[period]
+          : { month: tr("Spent this month", "本月花费"), week: tr("Spent in the last 7 days",
+            "最近 7 天花费"), year: tr("Spent this year", "今年花费") }[period];
         total.append(el("span", "label", caption), figure);
         if (change !== null) {
           const was = { month: tr("the same days last month", "上月同期"), week: tr("the 7 days before",
@@ -1045,7 +1138,8 @@
         overview.append(head);
         // nothing spent in the period: a sentence that says so, not an empty chart that looks broken
         overview.append(cost > 0 ? usageChart(found, period)
-          : el("div", "usage-empty", tr("Nothing spent in this period.", "这段时间没有花费。")));
+          : el("div", "usage-empty", onPlan() ? tr("Nothing used on this plan in this period.",
+            "这段时间没有使用该订阅。") : tr("Nothing spent in this period.", "这段时间没有花费。")));
         const figures = el("div", "usage-figures");
         const stat = (label, n) => { const box = el("div", "usage-stat");
           box.append(el("span", "", label), el("b", "", n)); return box; };
@@ -1069,7 +1163,25 @@
             "部分模型没有已知价格，总计未包含它们。")));
         }
       };
-      body.replaceChildren(result,
+      // asked apart from the totals: a service may take seconds to answer, and the page should not wait for it
+      const limitsBox = el("div", "usage-limits-slot");
+      const drawLimits = () => {
+        const shown = limitItems.filter((item) => !service || item.service === service);
+        limitsBox.replaceChildren(...(shown.length ? [el("h3", "", tr("Plan limits", "订阅额度")),
+          planLimits(shown, () => loadLimits(true))] : []));
+      };
+      const loadLimits = async (fresh) => {
+        const found = await request("limits", fresh ? { fresh: 1 } : {}).catch(() => ({ items: [] }));
+        if (!active(body)) return;
+        limitItems = found.items;
+        drawLimits();
+      };
+      loadLimits(false);
+      const filter = el("label", "usage-filter");
+      filter.append(el("span", "", tr("Service", "服务")), select([["", tr("All services", "全部服务")],
+        ...services.map((name) => [name, name])], service, (value) => { service = value; drawLimits(); draw(); }));
+      filter.hidden = !services.length;
+      body.replaceChildren(filter, limitsBox, result,
         text(data.note, "lede fine-print"),
         text(tr("A conversation counts in the period it was last used in, whole; this is not an invoice. Not every "
           + "service reports its quota, and none is made up here.", "会话按最后使用时间整体计入；这不是账单。并非所有服务"

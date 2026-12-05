@@ -223,6 +223,36 @@ def key_text(env: str) -> str:
         env and providers.api_key(env) else ""
 
 
+PLAN_SERVICES = ("ChatGPT plan", "GitHub Copilot")      # subscriptions: paid by the month, not by the token
+
+
+def service_text(cfg: dict[str, Any], kind: str = "") -> str:
+    """The service a session's requests go to, in a few words for the sidebar: whose plan or key is being used.
+    *kind* is the credential its last call was signed with, when it has made one."""
+    provider = str(cfg.get("provider") or "openai-responses")
+    base = str(cfg.get("api_base") or "").rstrip("/")
+    try:
+        own = str(getattr(providers.get(provider), "api_base", "") or "").rstrip("/")
+    except Exception:  # noqa: BLE001  a provider this version does not know
+        own = ""
+    if provider == providers.COPILOT:
+        return "GitHub Copilot"
+    if base and own and base != own:
+        # a server of the person's own is one service whichever API it is spoken to in: a gateway that serves GPT
+        # and Claude is not three
+        return urlparse_host(base)
+    if provider == "anthropic":
+        return "Anthropic API"
+    if provider == "openai-chat":
+        for spec in session.SERVICES.values():
+            if spec["provider"] == provider and str(spec.get("api_base") or "").rstrip("/") == base:
+                return f"{spec['label']} API"
+        return urlparse_host(base) if base else "No service set"
+    if kind == "chatgpt" or (not kind and plan_signs(cfg)):
+        return "ChatGPT plan"
+    return "OpenAI API"
+
+
 def plan_text(agent: Agent) -> str:
     """How this session signs its requests: which credential, and the service when it is not the provider's own
     (a gateway). Its words match /status's list of credentials, so the two never seem to disagree."""
