@@ -7,6 +7,10 @@ All notable changes to Freehand are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- On the new-session page the model picker groups the other connections' models under their connection
+  names; picking one makes that connection the default and uses the model for the new conversation, as Settings'
+  "Make default" does. Existing conversations keep their own connection's picker. In the browser's model pickers,
+  typing a model's full ID now highlights that model instead of the first match (#46).
 - Amazon Bedrock is a service preset: `freehand login bedrock` reaches Claude and `freehand login bedrock-openai`
   reaches Bedrock's OpenAI-compatible models (such as gpt-oss) with one Bedrock API key, in the region asked for at
   sign-in (`--region`, or `AWS_REGION`). The browser's Models settings ask for the region too.

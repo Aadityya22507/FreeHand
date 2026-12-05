@@ -868,7 +868,11 @@ class Handler(BaseHTTPRequestHandler):
                 every.append(None)
             self.json(hub.overview(hub.location(query), limit, every))
         elif parts == ["api", "models"]:              # before there is a session: what one started here could use
-            cfg = session.new_config(hub.location(query) or hub.cwd, interactive=True)
+            cid = query.get("connection")
+            if cid:                                   # another saved connection's models, grouped in the picker
+                cfg = connections.picker_config(cid, hub.location(query) or hub.cwd)
+            else:
+                cfg = session.new_config(hub.location(query) or hub.cwd, interactive=True)
             try:
                 self.json(ui.models_reply(cfg))
             except Exception as exc:  # noqa: BLE001  (no key, no network, a service without a model list)
