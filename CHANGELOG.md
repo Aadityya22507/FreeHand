@@ -40,6 +40,11 @@ All notable changes to Freehand are recorded here. The format follows
   thinking at the service's default.
 - The browser's @ file suggestions list and find files with non-ASCII, quote or backslash characters by their real
   names instead of Git's escaped form.
+- The browser's model picker keeps Recent and Favorites per connection: a model picked or starred on one
+  connection no longer shows as recent or starred on another that lists the same model ID. Lists kept before
+  still show on every connection until that connection's own list changes. Where the new-session picker lists
+  other connections too, the default connection's models are named for it like every other group, and each group
+  puts that connection's favorites, then its recent models, first.
 - WebSocket HTTP proxy tunnels bracket IPv6 destination addresses correctly in CONNECT requests.
 - MCP ignores non-object JSON diagnostics on standard output while continuing to read valid protocol replies.
 - MCP tool discovery reports cyclic or incomplete pagination instead of returning duplicate or truncated tool lists.
